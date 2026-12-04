@@ -25,6 +25,8 @@ export interface BlogPost {
   icon?: string;
   author?: string;
   image?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   readingTime?: number;
   views?: number;
 }
@@ -65,6 +67,8 @@ const parsedBlogPosts: ParsedBlogPost[] = Object.entries(blogFiles)
       icon: data.icon,
       author: data.author,
       image: data.image,
+      imageWidth: data.imageWidth,
+      imageHeight: data.imageHeight,
       readingTime: calculateReadingTime(content),
     };
   })
@@ -82,6 +86,8 @@ function createListingPost(post: ParsedBlogPost): BlogPost {
     icon: post.icon,
     author: post.author,
     image: post.image,
+    imageWidth: post.imageWidth,
+    imageHeight: post.imageHeight,
     readingTime: post.readingTime,
   };
 }
@@ -98,6 +104,8 @@ function createFullPost(post: ParsedBlogPost): BlogPost {
     icon: post.icon,
     author: post.author,
     image: post.image,
+    imageWidth: post.imageWidth,
+    imageHeight: post.imageHeight,
     readingTime: post.readingTime,
   };
 }

@@ -162,8 +162,8 @@ export default function BlogPost() {
         <meta property="og:url" content={`https://chaseroohms.com/blog/${post.slug}/`} />
         <meta property="og:site_name" content="Chase Roohms" />
         {absoluteImage && <meta property="og:image" content={absoluteImage} />}
-        {post.image && <meta property="og:image:width" content="1920" />}
-        {post.image && <meta property="og:image:height" content="716" />}
+        {post.image && <meta property="og:image:width" content={String(post.imageWidth ?? 1920)} />}
+        {post.image && <meta property="og:image:height" content={String(post.imageHeight ?? 716)} />}
         <meta property="article:published_time" content={post.date} />
         <meta property="article:author" content={post.author || 'Chase Roohms'} />
         <meta name="twitter:card" content="summary_large_image" />
