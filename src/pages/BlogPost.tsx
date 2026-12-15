@@ -12,6 +12,7 @@ import { fetchBlogViews } from '../utils/blogStats';
 import { getSeriesNeighbors } from '../utils/blogSeries';
 import { formatDate } from '../utils/dateFormatter';
 import { getPageTitle } from '../utils/pageTitle';
+import { socialPreviewTags, socialPreviewUrl } from '../utils/socialPreview';
 import BlogPostCard from '../components/BlogPostCard';
 import ShareButtons from '../components/ShareButtons';
 import ArticleImage from '../components/ArticleImage';
@@ -117,7 +118,7 @@ export default function BlogPost({ post, body }: { post: Post; body: ArticleBody
     "@type": "BlogPosting",
     "headline": post.title,
     "description": post.description,
-    "image": absoluteImage || "https://chaseroohms.com/social-preview.webp",
+    "image": absoluteImage ?? socialPreviewUrl,
     "datePublished": post.date,
     "dateModified": post.date,
     "author": {
@@ -148,7 +149,7 @@ export default function BlogPost({ post, body }: { post: Post; body: ArticleBody
         <meta property="og:type" content="article" />
         <meta property="og:url" content={`https://chaseroohms.com/blog/${post.slug}/`} />
         <meta property="og:site_name" content="Chase Roohms" />
-        {absoluteImage && <meta property="og:image" content={absoluteImage} />}
+        {absoluteImage ? <meta property="og:image" content={absoluteImage} /> : socialPreviewTags}
         {post.image && <meta property="og:image:width" content={String(post.imageWidth ?? 1920)} />}
         {post.image && <meta property="og:image:height" content={String(post.imageHeight ?? 716)} />}
         <meta property="article:published_time" content={post.date} />

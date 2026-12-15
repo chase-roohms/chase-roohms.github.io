@@ -4,7 +4,6 @@ const RUNTIME_CACHE = 'runtime-cache-v4';
 // Core assets to cache on install - MINIMAL SET (no HTML to avoid chunk reference issues)
 const CORE_ASSETS = [
   '/favicon.svg',
-  '/social-preview.webp',
 ];
 
 // Install event - cache core assets

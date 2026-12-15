@@ -3,6 +3,7 @@ import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import { FiArrowUpRight, FiCheckCircle, FiMail, FiSend } from 'react-icons/fi';
 import { Helmet } from 'react-helmet-async';
 import { getPageTitle } from '../utils/pageTitle';
+import { socialPreviewTags } from '../utils/socialPreview';
 
 export default function Contact() {
   const [formState, setFormState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
@@ -79,13 +80,10 @@ export default function Contact() {
         <meta property="og:site_name" content="Chase Roohms" />
         <meta property="og:title" content="Contact - Chase Roohms" />
         <meta property="og:description" content="Get in touch with Chase Roohms via email, GitHub, or LinkedIn. Let's connect!" />
-        <meta property="og:image" content="https://chaseroohms.com/social-preview.webp" />
-        <meta property="og:image:type" content="image/webp" />
-        <meta property="og:image:alt" content="Chase Roohms - Software Engineer Portfolio" />
+        {socialPreviewTags}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Contact - Chase Roohms" />
         <meta name="twitter:description" content="Get in touch with Chase Roohms via email, GitHub, or LinkedIn. Let's connect!" />
-        <meta name="twitter:image" content="https://chaseroohms.com/social-preview.webp" />
         <link rel="canonical" href="https://chaseroohms.com/contact/" />
       </Helmet>
       <div className="section-container page-body contact-page">

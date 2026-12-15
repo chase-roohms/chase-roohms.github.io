@@ -9,6 +9,7 @@ import { getFeaturedProject } from '../utils/projectsData';
 import ProjectStats from '../components/ProjectStats';
 import { profileData } from '../utils/profileData';
 import { getPageTitle } from '../utils/pageTitle';
+import { socialPreviewTags } from '../utils/socialPreview';
 import { getAllBlogPostsSync } from '../utils/blogLoader';
 import TransmuteCover from '../components/TransmuteCover';
 import './home.css';
@@ -60,13 +61,10 @@ export default function Home() {
         <meta property="og:site_name" content="Chase Roohms" />
         <meta property="og:title" content="Chase Roohms - Senior Software Engineer" />
         <meta property="og:description" content="Senior Software Engineer on the AI Developer Platform team at SolarWinds, building enterprise AI infrastructure and developer tooling." />
-        <meta property="og:image" content="https://chaseroohms.com/social-preview.webp" />
-        <meta property="og:image:type" content="image/webp" />
-        <meta property="og:image:alt" content="Chase Roohms - Software Engineer Portfolio" />
+        {socialPreviewTags}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Chase Roohms - Senior Software Engineer" />
         <meta name="twitter:description" content="Senior Software Engineer on the AI Developer Platform team at SolarWinds, building enterprise AI infrastructure and developer tooling." />
-        <meta name="twitter:image" content="https://chaseroohms.com/social-preview.webp" />
         <link rel="canonical" href="https://chaseroohms.com/" />
       </Helmet>
 

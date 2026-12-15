@@ -7,6 +7,7 @@ import ProjectCard from '../components/ProjectCard';
 import { ContentFilters, FilterSummary } from '../components/ContentFilters';
 import { useContentFilter } from '../hooks/useContentFilter';
 import { getPageTitle } from '../utils/pageTitle';
+import { socialPreviewTags } from '../utils/socialPreview';
 
 const projects = [...professionalProjects, ...personalProjects].sort((a, b) => b.fullDate.localeCompare(a.fullDate));
 const perPage = 6;
@@ -89,13 +90,10 @@ export default function Projects() {
         <meta property="og:site_name" content="Chase Roohms" />
         <meta property="og:title" content="Projects - Chase Roohms" />
         <meta property="og:description" content="Professional and personal projects by Chase Roohms, including DevOps automation, web applications, and infrastructure solutions." />
-        <meta property="og:image" content="https://chaseroohms.com/social-preview.webp" />
-        <meta property="og:image:type" content="image/webp" />
-        <meta property="og:image:alt" content="Chase Roohms - Software Engineer Portfolio" />
+        {socialPreviewTags}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Projects - Chase Roohms" />
         <meta name="twitter:description" content="Professional and personal projects by Chase Roohms, including DevOps automation, web applications, and infrastructure solutions." />
-        <meta name="twitter:image" content="https://chaseroohms.com/social-preview.webp" />
         <link rel="canonical" href="https://chaseroohms.com/projects/" />
       </Helmet>
       <div className="section-container page-body">

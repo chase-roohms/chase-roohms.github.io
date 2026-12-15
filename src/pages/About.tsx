@@ -6,6 +6,7 @@ import BiographyText from '../components/BiographyText';
 import { getExperiences, getHonorsAndAwards, getEducation, getContactInfo } from '../utils/resumeLoader';
 import { profileData } from '../utils/profileData';
 import { getPageTitle } from '../utils/pageTitle';
+import { socialPreviewTags } from '../utils/socialPreview';
 import headshot from '../assets/images/headshot.webp';
 
 function ResumeSection({ title, children }: { title: string; children: ReactNode }) {
@@ -53,13 +54,10 @@ export default function About() {
         <meta property="og:site_name" content="Chase Roohms" />
         <meta property="og:title" content="About - Chase Roohms" />
         <meta property="og:description" content="Senior Software Engineer on the AI Developer Platform team at SolarWinds, building enterprise AI infrastructure and developer tooling." />
-        <meta property="og:image" content="https://chaseroohms.com/social-preview.webp" />
-        <meta property="og:image:type" content="image/webp" />
-        <meta property="og:image:alt" content="Chase Roohms - Software Engineer Portfolio" />
+        {socialPreviewTags}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="About Chase Roohms" />
         <meta name="twitter:description" content="Senior Software Engineer on the AI Developer Platform team at SolarWinds, building enterprise AI infrastructure and developer tooling." />
-        <meta name="twitter:image" content="https://chaseroohms.com/social-preview.webp" />
         <link rel="canonical" href="https://chaseroohms.com/about/" />
       </Helmet>
       <div className="section-container page-body">

@@ -7,6 +7,7 @@ import BlogPostCard from '../components/BlogPostCard';
 import { ContentFilters, FilterSummary } from '../components/ContentFilters';
 import { useContentFilter } from '../hooks/useContentFilter';
 import { getPageTitle } from '../utils/pageTitle';
+import { socialPreviewTags } from '../utils/socialPreview';
 import { groupPostsBySeries, type SeriesGroup } from '../utils/blogSeries';
 import FeaturedPost from '../components/FeaturedPost';
 import { formatDateShort } from '../utils/dateFormatter';
@@ -97,13 +98,10 @@ export default function Blog() {
         <meta property="og:site_name" content="Chase Roohms" />
         <meta property="og:title" content="Blog - Chase Roohms" />
         <meta property="og:description" content="Technical articles, tutorials, and thoughts on DevOps, automation, and software development by Chase Roohms." />
-        <meta property="og:image" content="https://chaseroohms.com/social-preview.webp" />
-        <meta property="og:image:type" content="image/webp" />
-        <meta property="og:image:alt" content="Chase Roohms - Software Engineer Portfolio" />
+        {socialPreviewTags}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Blog - Chase Roohms" />
         <meta name="twitter:description" content="Technical articles, tutorials, and thoughts on DevOps, automation, and software development by Chase Roohms." />
-        <meta name="twitter:image" content="https://chaseroohms.com/social-preview.webp" />
         <link rel="canonical" href="https://chaseroohms.com/blog/" />
         <link rel="alternate" type="application/rss+xml" title="Chase Roohms - Blog RSS Feed" href="https://chaseroohms.com/blog-rss.xml" />
       </Helmet>
