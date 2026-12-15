@@ -59,7 +59,7 @@ A few real examples:
 - extracting audio from videos downloaded with MeTube
 - plugging conversions into a larger automation workflow without touching the UI
 
-If you want to inspect the API, the OpenAPI spec is available [here](https://github.com/transmute-app/openapi-specifications/blob/main/openapi.json), and the full ReDoc documentation is available at `/api/docs` once the app is running.
+You can inspect the [OpenAPI specification](https://github.com/transmute-app/openapi-specifications/blob/main/openapi.json) on GitHub. Once the app is running, you can also read the full ReDoc documentation at `/api/docs`.
 
 ## Features I care about
 

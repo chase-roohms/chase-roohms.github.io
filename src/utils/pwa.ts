@@ -32,9 +32,15 @@ export function registerServiceWorker() {
           console.error('[PWA] Service Worker registration failed:', error);
         });
 
-      // Handle controlling service worker changes
+      // Only an update needs a refresh. The first install can happen while
+      // a new visitor has already started typing into the contact form.
+      let controlled = Boolean(navigator.serviceWorker.controller);
       let refreshing = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!controlled) {
+          controlled = true;
+          return;
+        }
         if (!refreshing) {
           refreshing = true;
           window.location.reload();

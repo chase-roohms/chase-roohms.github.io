@@ -1,139 +1,81 @@
-import { useMemo, useState } from 'react';
-import { FaProjectDiagram, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
+import { useLayoutEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { FiArrowLeft, FiArrowRight } from 'react-icons/fi';
 import { Helmet } from 'react-helmet-async';
-import { professionalProjects, personalProjects } from '../utils/projectsData';
+import { professionalProjects, personalProjects, type Project } from '../utils/projectsData';
 import ProjectCard from '../components/ProjectCard';
-import SearchBar from '../components/SearchBar';
-import TopicFilter from '../components/TopicFilter';
-import FilterResultsCount from '../components/FilterResultsCount';
+import { ContentFilters, FilterSummary } from '../components/ContentFilters';
 import { useContentFilter } from '../hooks/useContentFilter';
 import { getPageTitle } from '../utils/pageTitle';
 
-// Pagination component
-function PaginationControls({ 
-  currentPage, 
-  totalPages, 
-  onPrevious, 
-  onNext,
-  itemCount 
-}: { 
-  currentPage: number; 
-  totalPages: number; 
-  onPrevious: () => void; 
-  onNext: () => void;
-  itemCount: number;
-}) {
-  if (totalPages <= 1) return null;
+const projects = [...professionalProjects, ...personalProjects].sort((a, b) => b.fullDate.localeCompare(a.fullDate));
+const perPage = 6;
+
+interface ProjectSectionProps {
+  title: string;
+  pageParam: string;
+  projects: Project[];
+  onTopicClick: (topic: string) => void;
+}
+
+function ProjectSection({ title, pageParam, projects, onTopicClick }: ProjectSectionProps) {
+  const [params, setParams] = useSearchParams();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const pages = Math.ceil(projects.length / perPage);
+  const requested = Number(params.get(pageParam));
+  const page = Number.isInteger(requested) && requested > 0 && requested <= pages ? requested - 1 : 0;
+
+  // Wait for the new page to commit so Back restores the pagination controls.
+  const moveToHeading = useRef(false);
+  useLayoutEffect(() => {
+    if (!moveToHeading.current) return;
+    moveToHeading.current = false;
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: 'start' });
+  }, [page]);
+
+  if (!projects.length) return null;
+
+  function goToPage(next: number) {
+    const query = new URLSearchParams(params);
+    if (next > 0) query.set(pageParam, String(next + 1));
+    else query.delete(pageParam);
+    moveToHeading.current = true;
+    setParams(query);
+  }
 
   return (
-    <div className="flex items-center justify-center gap-4 mt-8">
-      <button
-        onClick={onPrevious}
-        disabled={currentPage === 0}
-        className="p-3 rounded-lg bg-gray-800 hover:bg-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-        aria-label="Previous page"
-      >
-        <FaChevronLeft className="text-gray-300" />
-      </button>
-      <span className="text-gray-400">
-        Page {currentPage + 1} of {totalPages} ({itemCount} {itemCount === 1 ? 'project' : 'projects'})
-      </span>
-      <button
-        onClick={onNext}
-        disabled={currentPage === totalPages - 1}
-        className="p-3 rounded-lg bg-gray-800 hover:bg-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-        aria-label="Next page"
-      >
-        <FaChevronRight className="text-gray-300" />
-      </button>
-    </div>
+    <section className="mt-10 first:mt-0 md:mt-12" aria-label={`${title} projects`}>
+      <h2 ref={heading} tabIndex={-1} className="section-heading mb-6 scroll-mt-4 focus:outline-none">
+        {title}
+        <span className="sr-only"> projects, page {page + 1} of {pages}</span>
+      </h2>
+      <div className="results-grid">
+        {projects.slice(page * perPage, (page + 1) * perPage).map(project => (
+          <ProjectCard key={project.id} project={project} onTopicClick={onTopicClick} />
+        ))}
+      </div>
+      {pages > 1 && (
+        <nav aria-label={`${title} project pages`} className="mt-10 flex items-center justify-center gap-4 border-y border-gray-800 py-5">
+          <button type="button" onClick={() => goToPage(page - 1)} disabled={page === 0}
+            className="icon-button border border-gray-700 disabled:cursor-not-allowed disabled:opacity-40" aria-label="Previous page">
+            <FiArrowLeft size={18} aria-hidden="true" />
+          </button>
+          <span className="text-sm text-gray-400" aria-live="polite">
+            Page {page + 1} of {pages} ({projects.length} projects)
+          </span>
+          <button type="button" onClick={() => goToPage(page + 1)} disabled={page === pages - 1}
+            className="icon-button border border-gray-700 disabled:cursor-not-allowed disabled:opacity-40" aria-label="Next page">
+            <FiArrowRight size={18} aria-hidden="true" />
+          </button>
+        </nav>
+      )}
+    </section>
   );
 }
 
 export default function Projects() {
-  const ITEMS_PER_PAGE = 6;
-  
-
-  // Sort projects by date (newest first)
-  const sortedProfessionalProjects = useMemo(() => 
-    [...professionalProjects].sort((a, b) => 
-      new Date(b.fullDate).getTime() - new Date(a.fullDate).getTime()
-    ), []);
-
-  const sortedPersonalProjects = useMemo(() => 
-    [...personalProjects].sort((a, b) => 
-      new Date(b.fullDate).getTime() - new Date(a.fullDate).getTime()
-    ), []);
-
-  // Combine all projects for filtering
-  const allProjects = useMemo(() => 
-    [...sortedProfessionalProjects, ...sortedPersonalProjects], 
-    [sortedProfessionalProjects, sortedPersonalProjects]
-  );
-
-  const {
-    searchQuery,
-    selectedTopic,
-    allTopics,
-    filteredItems: filteredAllProjects,
-    handleSearchChange,
-    handleTopicChange,
-  } = useContentFilter(allProjects);
-
-  // Separate filtered projects back into professional and personal
-  const filteredProfessionalProjects = filteredAllProjects.filter(project =>
-    sortedProfessionalProjects.includes(project)
-  );
-  const filteredPersonalProjects = filteredAllProjects.filter(project =>
-    sortedPersonalProjects.includes(project)
-  );
-  const totalFilteredProjects = filteredAllProjects.length;
-
-  // Pagination state for each section, keyed by the active filters so that
-  // changing the search or topic resets both sections to the first page
-  const filterKey = `${searchQuery}\u0000${selectedTopic}`;
-  const [pagination, setPagination] = useState({ filterKey, professional: 0, personal: 0 });
-  const professionalPage = pagination.filterKey === filterKey ? pagination.professional : 0;
-  const personalPage = pagination.filterKey === filterKey ? pagination.personal : 0;
-  const setProfessionalPage = (page: number) =>
-    setPagination({ filterKey, professional: page, personal: personalPage });
-  const setPersonalPage = (page: number) =>
-    setPagination({ filterKey, professional: professionalPage, personal: page });
-
-  // Calculate pagination for professional projects
-  const professionalTotalPages = Math.ceil(filteredProfessionalProjects.length / ITEMS_PER_PAGE);
-  const professionalStartIndex = professionalPage * ITEMS_PER_PAGE;
-  const professionalEndIndex = professionalStartIndex + ITEMS_PER_PAGE;
-  const paginatedProfessionalProjects = filteredProfessionalProjects.slice(
-    professionalStartIndex,
-    professionalEndIndex
-  );
-
-  // Calculate pagination for personal projects
-  const personalTotalPages = Math.ceil(filteredPersonalProjects.length / ITEMS_PER_PAGE);
-  const personalStartIndex = personalPage * ITEMS_PER_PAGE;
-  const personalEndIndex = personalStartIndex + ITEMS_PER_PAGE;
-  const paginatedPersonalProjects = filteredPersonalProjects.slice(
-    personalStartIndex,
-    personalEndIndex
-  );
-
-  // Pagination handlers
-  const handleProfessionalPrevPage = () => {
-    setProfessionalPage(Math.max(0, professionalPage - 1));
-  };
-
-  const handleProfessionalNextPage = () => {
-    setProfessionalPage(Math.min(professionalTotalPages - 1, professionalPage + 1));
-  };
-
-  const handlePersonalPrevPage = () => {
-    setPersonalPage(Math.max(0, personalPage - 1));
-  };
-
-  const handlePersonalNextPage = () => {
-    setPersonalPage(Math.min(personalTotalPages - 1, personalPage + 1));
-  };
+  const filters = useContentFilter(projects);
 
   return (
     <>
@@ -156,97 +98,26 @@ export default function Projects() {
         <meta name="twitter:image" content="https://chaseroohms.com/social-preview.webp" />
         <link rel="canonical" href="https://chaseroohms.com/projects/" />
       </Helmet>
-      <div className="section-container py-8 md:py-20">
-        <h1 className="text-4xl md:text-5xl font-bold mb-4 flex items-center gap-3">
-          <FaProjectDiagram className="text-primary-400" />
-          Projects
-        </h1>
-      <p className="text-gray-400 text-lg mb-8">
-        Here are some of my professional and personal projects.
-      </p>
-
-      {/* Search Bar */}
-      <div className="mb-8">
-        <SearchBar
-          value={searchQuery}
-          onChange={handleSearchChange}
-          placeholder="Search projects by title, description, or technology..."
-        />
-      </div>
-
-      {/* Topic Filter */}
-      <div className="mb-12">
-        <TopicFilter
-          topics={allTopics}
-          selectedTopic={selectedTopic}
-          onTopicChange={handleTopicChange}
-        />
-      </div>
-
-      {/* Results Count */}
-      <FilterResultsCount
-        count={totalFilteredProjects}
-        searchQuery={searchQuery}
-        selectedTopic={selectedTopic}
-        itemType="project"
-      />
-
-      {/* No Results */}
-      {totalFilteredProjects === 0 ? (
-        <p className="text-gray-400 text-center py-12">
-          No projects found. Try adjusting your search or filters.
-        </p>
-      ) : (
-        <>
-          {/* Professional Projects Section */}
-          {filteredProfessionalProjects.length > 0 && (
-            <section className="mb-20">
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {paginatedProfessionalProjects.map((project) => (
-                  <ProjectCard 
-                    key={project.id} 
-                    project={project} 
-                    onTopicClick={handleTopicChange}
-                  />
-                ))}
-              </div>
-              <PaginationControls
-                currentPage={professionalPage}
-                totalPages={professionalTotalPages}
-                onPrevious={handleProfessionalPrevPage}
-                onNext={handleProfessionalNextPage}
-                itemCount={filteredProfessionalProjects.length}
-              />
-            </section>
-          )}
-
-          {/* Personal Projects Section */}
-          {filteredPersonalProjects.length > 0 && (
-            <section>
-              <h2 className="text-3xl font-bold mb-3">Personal</h2>
-              <p className="text-gray-400 mb-8">
-                A peek behind the curtains at some of my other projects and hobbies.
-              </p>
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {paginatedPersonalProjects.map((project) => (
-                  <ProjectCard 
-                    key={project.id} 
-                    project={project} 
-                    onTopicClick={handleTopicChange}
-                  />
-                ))}
-              </div>
-              <PaginationControls
-                currentPage={personalPage}
-                totalPages={personalTotalPages}
-                onPrevious={handlePersonalPrevPage}
-                onNext={handlePersonalNextPage}
-                itemCount={filteredPersonalProjects.length}
-              />
-            </section>
-          )}
-        </>
-      )}
+      <div className="section-container page-body">
+        <div className="listing-header">
+          <h1 className="page-title">Projects</h1>
+          <ContentFilters filters={filters} itemType="project" />
+        </div>
+        <FilterSummary filters={filters} itemType="project" />
+        <div className="mt-10 md:mt-12">
+          <ProjectSection
+            title="Professional"
+            pageParam="page"
+            projects={filters.filteredItems.filter(project => professionalProjects.includes(project))}
+            onTopicClick={filters.filterFromCard}
+          />
+          <ProjectSection
+            title="Personal"
+            pageParam="personalPage"
+            projects={filters.filteredItems.filter(project => personalProjects.includes(project))}
+            onTopicClick={filters.filterFromCard}
+          />
+        </div>
       </div>
     </>
   );

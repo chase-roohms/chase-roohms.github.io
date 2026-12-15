@@ -1,113 +1,79 @@
 import { Link, useLocation } from 'react-router-dom';
-import { useState } from 'react';
+import { useDisclosure } from '../hooks/useDisclosure';
+import { FaGithub, FaLinkedin } from 'react-icons/fa';
+import { FiMenu, FiX } from 'react-icons/fi';
 import ThemeToggle from './ThemeToggle';
 
+const navItems = [
+  { path: '/', label: 'Home' },
+  { path: '/about/', label: 'About' },
+  { path: '/projects/', label: 'Projects' },
+  { path: '/blog/', label: 'Blog' },
+  { path: '/contact/', label: 'Contact' },
+];
+
+function Brand() {
+  return (
+    <Link to="/" aria-label="Chase Roohms, home" className="brand">
+      <svg viewBox="0 0 72 36" width="62" height="31" fill="currentColor" aria-hidden="true">
+        <path d="M33.7 12.7H24.4C23.4 10 21.2 8.4 17.5 8.4C12.3 8.4 9.5 12.5 9.5 18S12.3 27.6 17.5 27.6C21.1 27.6 23.4 26 24.5 22.8H33.8C32.5 30.7 26.5 35.5 17.5 35.5C7.2 35.5.3 28.2.3 18S7.2.5 17.5.5C26.3.5 32.4 5.2 33.7 12.7Z"/>
+        <path fillRule="evenodd" d="M35 1H50C58.4 1 63 5.4 63 12.4C63 17.4 60.5 21 56.1 22.7L63.6 35H53.3L47 24H44V35H35V1ZM44 8.4V17H49.2C52.1 17 53.9 15.6 53.9 12.7C53.9 9.9 52.1 8.4 49.2 8.4H44Z"/>
+        <circle cx="67.5" cy="30.8" r="4.4" className="text-accent" />
+      </svg>
+    </Link>
+  );
+}
+
 export default function Header() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const location = useLocation();
+  const { pathname } = useLocation();
+  const { open, setOpen, root, trigger } = useDisclosure<HTMLElement>();
 
-  const navItems = [
-    { path: '/', label: 'Home' },
-    { path: '/about/', label: 'About' },
-    { path: '/projects/', label: 'Projects' },
-    { path: '/blog/', label: 'Blog' },
-    { path: '/contact/', label: 'Contact' },
-  ];
-
-  const isActive = (path: string) => location.pathname === path;
+  const links = navItems.map(({ path, label }) => {
+    const active = path === '/' ? pathname === '/' : `${pathname}/`.startsWith(path);
+    return (
+      <li key={path}>
+        <Link to={path} aria-current={active ? 'page' : undefined}>{label}</Link>
+      </li>
+    );
+  });
 
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-800 bg-gray-950/80 backdrop-blur-md">
-      <nav className="section-container py-4">
-        <div className="flex justify-between items-center">
-          {/* Logo/Brand */}
-          <Link
-            to="/"
-            className="flex items-center gap-2.5"
-            aria-label="Chase Roohms, home"
+    <header className="site-header">
+      <nav className="section-container site-nav" aria-label="Main" ref={root} onClick={event => {
+        if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
+      }}>
+        <Brand />
+        <ul className="nav-links">{links}</ul>
+        <div className="nav-tools">
+          <a
+            className="icon-button"
+            href="https://github.com/chase-roohms"
+            target="_blank" rel="noopener noreferrer" aria-label="GitHub"
           >
-            <span
-              aria-hidden="true"
-              className="h-2 w-2 rotate-45 rounded-[1px] bg-primary-400"
-            />
-            <span className="text-lg font-semibold tracking-tight text-gray-100">
-              Chase Roohms
-            </span>
-          </Link>
-
-          <div className="flex items-center gap-1">
-          {/* Desktop Navigation */}
-          <ul className="hidden md:flex items-center gap-1">
-            {navItems.map((item) => (
-              <li key={item.path}>
-                <Link
-                  to={item.path}
-                  className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                    isActive(item.path)
-                      ? 'text-ivory bg-gray-800/70'
-                      : 'text-gray-300 hover:text-ivory'
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          <ThemeToggle className="md:ml-2" />
-
-          {/* Mobile Menu Button */}
+            <FaGithub aria-hidden="true" size={21} />
+          </a>
+          <a
+            className="icon-button"
+            href="https://www.linkedin.com/in/chaseroohms"
+            target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
+          >
+            <FaLinkedin aria-hidden="true" size={20} />
+          </a>
+          <span className="h-5 w-px bg-gray-700" aria-hidden="true" />
+          <ThemeToggle />
           <button
-            className="md:hidden p-2 text-gray-300"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label="Toggle menu"
+            type="button"
+            ref={trigger}
+            className="icon-button menu-toggle"
+            onClick={() => setOpen(!open)}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-controls={open ? 'site-links' : undefined}
+            aria-expanded={open}
           >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              {isMenuOpen ? (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              ) : (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
-              )}
-            </svg>
+            {open ? <FiX aria-hidden="true" size={23} /> : <FiMenu aria-hidden="true" size={23} />}
           </button>
-          </div>
         </div>
-
-        {/* Mobile Navigation */}
-        {isMenuOpen && (
-          <ul className="md:hidden mt-4 space-y-1 border-t border-gray-800 pt-3">
-            {navItems.map((item) => (
-              <li key={item.path}>
-                <Link
-                  to={item.path}
-                  className={`block py-2 font-medium transition-colors ${
-                    isActive(item.path)
-                      ? 'text-ivory'
-                      : 'text-gray-300 hover:text-ivory'
-                  }`}
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        {open && <ul id="site-links" className="nav-links is-open">{links}</ul>}
       </nav>
     </header>
   );

@@ -4,7 +4,7 @@ import { FiMoon, FiSun } from 'react-icons/fi';
 type Theme = 'light' | 'dark';
 
 const STORAGE_KEY = 'theme';
-const THEME_COLORS: Record<Theme, string> = { dark: '#0f0f0f', light: '#f6f5f3' };
+const THEME_COLORS: Record<Theme, string> = { dark: '#151514', light: '#faf9f6' };
 
 function applyTheme(theme: Theme) {
   const root = document.documentElement;
@@ -29,7 +29,7 @@ function hasSavedTheme(): boolean {
  * The icon is chosen with CSS rather than React state so prerendered HTML
  * hydrates cleanly whichever theme the visitor ends up on.
  */
-export default function ThemeToggle({ className = '' }: { className?: string }) {
+export default function ThemeToggle() {
   useEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const onChange = (event: MediaQueryListEvent) => {
@@ -55,10 +55,10 @@ export default function ThemeToggle({ className = '' }: { className?: string }) 
       onClick={toggle}
       aria-label="Toggle light and dark mode"
       title="Toggle light and dark mode"
-      className={`rounded-md p-2 text-gray-300 transition-colors hover:bg-gray-800/70 hover:text-ivory ${className}`}
+      className="icon-button theme-toggle"
     >
-      <FiSun className="hidden h-[18px] w-[18px] dark:block" aria-hidden="true" />
-      <FiMoon className="block h-[18px] w-[18px] dark:hidden" aria-hidden="true" />
+      <FiSun className="hidden h-5 w-5 dark:block" aria-hidden="true" />
+      <FiMoon className="block h-5 w-5 dark:hidden" aria-hidden="true" />
     </button>
   );
 }

@@ -1,31 +1,12 @@
-/**
- * Format a date string to a readable format
- * @param dateString - Date in YYYY-MM-DD format
- * @returns Formatted date string (e.g., "December 15, 2025")
- */
-export function formatDate(dateString: string): string {
-  // Parse date and assume it's noon CST (UTC-6, so 18:00 UTC)
-  // This ensures the date displays correctly regardless of user's timezone
-  const [year, month, day] = dateString.split('-').map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day, 18, 0, 0));
-  return date.toLocaleDateString('en-US', { 
-    month: 'long', 
-    day: 'numeric', 
-    year: 'numeric' 
-  });
+// Blog and project dates are calendar days without a local time. Always use
+// the same day on both the build machine and the visitor's device.
+const longDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const shortDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+
+export function formatDate(dateString: string) {
+  return longDate.format(new Date(dateString));
 }
 
-/**
- * Format a date string to a short format
- * @param dateString - Date in YYYY-MM-DD format
- * @returns Short formatted date string (e.g., "Dec 15, 2025")
- */
-export function formatDateShort(dateString: string): string {
-  const [year, month, day] = dateString.split('-').map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day, 18, 0, 0));
-  return date.toLocaleDateString('en-US', { 
-    month: 'short', 
-    day: 'numeric', 
-    year: 'numeric' 
-  });
+export function formatDateShort(dateString: string) {
+  return shortDate.format(new Date(dateString));
 }

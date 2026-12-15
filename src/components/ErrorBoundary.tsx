@@ -58,15 +58,15 @@ export default class ErrorBoundary extends Component<Props, State> {
       // graceful fallback for unexpected errors, show a minimal recovery UI
       // instead of a blank screen.
       return (
-        <div className="min-h-screen flex flex-col items-center justify-center px-4 text-center">
-          <h1 className="text-2xl font-semibold mb-2">Something went wrong</h1>
-          <p className="opacity-80 mb-6">
+        <div className="section-container page-body flex min-h-[65vh] flex-col items-center justify-center text-center">
+          <h1 className="page-title">Something went wrong</h1>
+          <p className="my-6 text-lg text-gray-300">
             The page failed to load. This usually fixes itself on a refresh.
           </p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="px-4 py-2 rounded-md bg-primary-400 hover:bg-primary-300 text-gray-950 font-medium transition-colors"
+            className="btn-primary"
           >
             Reload
           </button>

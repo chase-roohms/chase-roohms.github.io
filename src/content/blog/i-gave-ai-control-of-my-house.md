@@ -2,7 +2,7 @@
 title: "I Gave AI Control of My House"
 date: "2026-11-06"
 author: Chase Roohms
-image: "https://chaseroohms.com/blog-images/ai-house-header.webp"
+image: "/blog-images/ai-house-header.webp"
 description: "I connected Home Assistant to LiteLLM and OpenRouter, then asked my house for a mood instead of a light setting. Here's what happened."
 topics: ["AI", "Automation", "Self-Hosting"]
 series: "self-hosting"

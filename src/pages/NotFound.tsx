@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { FaRobot } from 'react-icons/fa';
+import { FiArrowLeft } from 'react-icons/fi';
+import { Link } from 'react-router-dom';
 import { getPageTitle } from '../utils/pageTitle';
 
 const funMessages = [
@@ -34,12 +35,6 @@ export default function NotFound() {
   const [message] = useState(() => 
     funMessages[Math.floor(Math.random() * funMessages.length)]
   );
-  const [animate, setAnimate] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setAnimate(true), 10);
-    return () => clearTimeout(timer);
-  }, []);
 
   return (
     <>
@@ -48,30 +43,11 @@ export default function NotFound() {
         <meta name="description" content="The page you're looking for doesn't exist." />
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      <div className="section-container py-20 min-h-[60vh] flex items-center justify-center">
-        <div className={`text-center max-w-2xl transition-all duration-700 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-          <FaRobot className="text-primary-400 text-7xl mx-auto mb-6 animate-bounce" />
-          
-          <h1 className="text-8xl md:text-9xl font-bold mb-4 bg-gradient-to-r from-primary-400 to-primary-600 bg-clip-text text-transparent">
-            404
-          </h1>
-          
-          <h2 className="text-3xl md:text-4xl font-bold mb-6 text-primary-300">
-            {message.title}
-          </h2>
-          
-          <p className="text-gray-300 text-xl mb-8 leading-relaxed">
-            {message.message}
-          </p>
-
-          <div className="bg-gray-900 border border-primary-800 rounded-lg p-6 max-w-md mx-auto">
-            <p className="text-sm text-gray-400 font-mono text-left">
-              <span className="text-primary-400">Error Code:</span> ENOENT<br/>
-              <span className="text-primary-400">Status:</span> 404<br/>
-              <span className="text-primary-400">Message:</span> Resource not found in production
-            </p>
-          </div>
-        </div>
+      <div className="section-container page-body flex min-h-[65vh] flex-col items-center justify-center text-center">
+        <h1 className="page-title text-8xl sm:text-9xl">404</h1>
+        <h2 className="mt-6 text-3xl font-semibold">{message.title}</h2>
+        <p className="mb-8 mt-3 max-w-lg text-lg leading-relaxed text-gray-300">{message.message}</p>
+        <Link to="/" className="btn-primary back-link"><FiArrowLeft aria-hidden="true" /> Back home</Link>
       </div>
     </>
   );

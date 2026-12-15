@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" fill="#f0b450" rx="15"/>
-  <text x="50" y="50" font-family="Arial, sans-serif" font-size="60" font-weight="bold" fill="#0f0f0f" text-anchor="middle" dominant-baseline="central">CR</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">
+  <rect width="44" height="44" fill="#171716" rx="10" />
+  <path fill="#faf9f6" d="M36 17h-8c-1-3-3-4-6-4-5 0-7 4-7 9s2 9 7 9c3 0 5-1 6-4h8c-1 7-7 11-14 11C12 38 6 31 6 22S12 6 22 6c7 0 13 4 14 11Z"/>
+  <circle fill="#ff5b21" cx="34" cy="22" r="3.5"/>
 </svg>

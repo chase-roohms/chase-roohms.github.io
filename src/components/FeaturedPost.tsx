@@ -3,32 +3,26 @@ import { getSeries } from '../utils/blogSeries';
 import { formatDateShort } from '../utils/dateFormatter';
 import FeatureCard from './FeatureCard';
 
-function firstSentence(text: string) {
-  const match = text.match(/^.*?[.!?](?=\s|$)/);
-  return match ? match[0] : text;
-}
-
-interface FeaturedPostProps {
-  post: BlogPost;
-  eager?: boolean;
-  imageSide?: 'left' | 'right';
-}
-
-export default function FeaturedPost({ post, eager = false, imageSide = 'left' }: FeaturedPostProps) {
+export default function FeaturedPost({ post, wide = false }: { post: BlogPost; wide?: boolean }) {
   const series = getSeries(post.series);
+  const sizes = wide
+    ? '(min-width: 64rem) min(44vw, 36.5rem), 88vw'
+    : '(min-width: 48rem) min(42vw, 35rem), 88vw';
   return (
     <FeatureCard
       href={`/blog/${post.slug}/`}
-      image={post.image ?? ''}
-      imageSide={imageSide}
-      eager={eager}
-      eyebrow="Latest post"
-      meta={series?.name}
+      cover={post.image && (
+        <img
+          src={post.image} srcSet={post.imageSrcSet} sizes={post.imageSrcSet && sizes}
+          alt="" fetchPriority={wide ? 'high' : 'auto'}
+        />
+      )}
+      wide={wide}
+      category={[wide && 'Latest post', series?.name].filter(Boolean).join(' · ')}
       title={post.title}
       description={post.description}
-      mobileDescription={firstSentence(post.description)}
       footer={`${formatDateShort(post.date)}${post.readingTime ? ` · ${post.readingTime} min read` : ''}`}
-      action="Read"
+      action="Read post"
     />
   );
 }

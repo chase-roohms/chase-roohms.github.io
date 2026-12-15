@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { FaGithub, FaLinkedin, FaEnvelope, FaCommentDots, FaPaperPlane } from 'react-icons/fa';
+import { FaGithub, FaLinkedin } from 'react-icons/fa';
+import { FiArrowUpRight, FiCheckCircle, FiMail, FiSend } from 'react-icons/fi';
 import { Helmet } from 'react-helmet-async';
 import { getPageTitle } from '../utils/pageTitle';
 
@@ -11,8 +12,11 @@ export default function Contact() {
     message: ''
   });
 
+  const submitting = formState === 'submitting';
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setFormState('submitting');
 
     try {
@@ -36,6 +40,7 @@ export default function Contact() {
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    if (formState !== 'idle') setFormState('idle');
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
@@ -45,22 +50,19 @@ export default function Contact() {
     {
       name: 'Email',
       href: 'mailto:chaseroohms@gmail.com',
-      icon: FaEnvelope,
-      description: 'Send me an email',
+      icon: FiMail,
       handle: 'chaseroohms@gmail.com',
     },
     {
       name: 'GitHub',
       href: 'https://github.com/chase-roohms',
       icon: FaGithub,
-      description: 'Check out my code',
       handle: '@chase-roohms',
     },
     {
       name: 'LinkedIn',
       href: 'https://www.linkedin.com/in/chaseroohms',
       icon: FaLinkedin,
-      description: 'Connect professionally',
       handle: 'Chase Roohms',
     },
   ];
@@ -86,124 +88,65 @@ export default function Contact() {
         <meta name="twitter:image" content="https://chaseroohms.com/social-preview.webp" />
         <link rel="canonical" href="https://chaseroohms.com/contact/" />
       </Helmet>
-      <div className="section-container py-8 md:py-20">
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-4xl md:text-5xl font-bold mb-4 text-center flex items-center justify-center gap-3">
-          <FaCommentDots className="text-primary-400" />
-          Get in Touch
-        </h1>
-        <p className="text-gray-400 text-lg mb-12 text-center">
-          Send me a message or connect on your preferred platform.
-        </p>
-
-        {/* Contact Form */}
-        <div className="surface rounded-2xl p-8 mb-16">
-          <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-            <FaPaperPlane className="text-primary-400" />
-            Send a Message
-          </h2>
-          
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label htmlFor="name" className="block text-sm font-semibold mb-2">
-                Name
-              </label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                required
-                className="w-full px-4 py-3 bg-gray-950 border border-gray-800 rounded-lg text-gray-100 placeholder-gray-500 focus:outline-none focus:border-primary-500 transition-colors"
-                placeholder="Your name"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="email" className="block text-sm font-semibold mb-2">
-                Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                required
-                className="w-full px-4 py-3 bg-gray-950 border border-gray-800 rounded-lg text-gray-100 placeholder-gray-500 focus:outline-none focus:border-primary-500 transition-colors"
-                placeholder="your.email@example.com"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="message" className="block text-sm font-semibold mb-2">
-                Message
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                required
-                rows={6}
-                className="w-full px-4 py-3 bg-gray-950 border border-gray-800 rounded-lg text-gray-100 placeholder-gray-500 focus:outline-none focus:border-primary-500 transition-colors resize-none"
-                placeholder="Your message..."
-              />
-            </div>
-
-            {formState === 'success' && (
-              <div className="bg-green-900/20 border border-green-500 text-green-400 px-4 py-3 rounded-lg">
-                ✓ Message sent successfully! I'll get back to you soon.
-              </div>
-            )}
-
-            {formState === 'error' && (
-              <div className="bg-red-900/20 border border-red-500 text-red-400 px-4 py-3 rounded-lg">
-                ✗ Failed to send message. Please try again or email me directly.
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={formState === 'submitting'}
-              className="w-full px-6 py-3 bg-primary-400 hover:bg-primary-300 disabled:bg-gray-700 disabled:text-gray-400 disabled:cursor-not-allowed text-gray-950 font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
-            >
-              {formState === 'submitting' ? (
-                <>Sending...</>
-              ) : (
-                <>
-                  <FaPaperPlane />
-                  Send Message
-                </>
-              )}
-            </button>
-          </form>
+      <div className="section-container page-body contact-page">
+        <div className="md:pt-5">
+          <h1 className="page-title">Get in touch</h1>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-gray-300 sm:text-xl">
+            Have a question about a project or something I wrote? Send me a note.
+          </p>
+          <ul className="mt-8 max-w-md divide-y divide-gray-800 border-y border-gray-800 sm:mt-10">
+            {contactLinks.map(({ name, href, icon: Icon, handle }) => (
+              <li key={name}>
+                <a href={href} target="_blank" rel="noopener noreferrer"
+                  className="group flex items-center gap-4 py-4 hover:text-primary-400 sm:py-5">
+                  <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
+                  <span className="min-w-0">
+                    <span className="block font-semibold">{name}</span>
+                    <span className="block text-sm text-gray-400">{handle}</span>
+                  </span>
+                  <FiArrowUpRight aria-hidden="true" className="ml-auto h-5 w-5 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {/* Social Links */}
-        <h2 className="text-2xl font-bold mb-6 text-center">Or Connect Via</h2>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {contactLinks.map((link) => (
-            <a
-              key={link.name}
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="surface rounded-2xl p-6 hover:border-primary-500 hover:bg-gray-800 transition-all group"
-            >
-              <div className="flex gap-3 mb-3">
-                <link.icon className="w-12 h-12 text-primary-400 group-hover:scale-110 transition-transform flex-shrink-0" />
-                <div className="flex flex-col justify-center">
-                  <h3 className="text-xl font-bold mb-1">{link.name}</h3>
-                  <p className="text-gray-400 text-sm">{link.description}</p>
-                </div>
-              </div>
-              <p className="text-primary-400 font-mono text-sm break-all">{link.handle}</p>
-            </a>
-          ))}
-        </div>
-      </div>
+        <form onSubmit={handleSubmit} className="md:surface flex min-w-0 flex-col gap-5 md:rounded-2xl md:p-7 lg:p-10"
+          aria-labelledby="form-title" aria-busy={submitting}>
+          <h2 id="form-title" className="section-heading mb-2">Send a message</h2>
+          <div>
+            <label htmlFor="name" className="mb-2 block text-sm font-semibold">Name</label>
+            <input type="text" id="name" name="name" autoComplete="name" className="field"
+              value={formData.name} onChange={handleChange} readOnly={submitting} required placeholder="Your name" />
+          </div>
+          <div>
+            <label htmlFor="email" className="mb-2 block text-sm font-semibold">Email</label>
+            <input type="email" id="email" name="email" autoComplete="email" className="field"
+              value={formData.email} onChange={handleChange} readOnly={submitting} required placeholder="you@example.com" />
+          </div>
+          <div>
+            <label htmlFor="message" className="mb-2 block text-sm font-semibold">Message</label>
+            <textarea id="message" name="message" className="field min-h-32 resize-y" rows={5}
+              value={formData.message} onChange={handleChange} readOnly={submitting} required placeholder="What’s on your mind?" />
+          </div>
+
+          {formState === 'success' && (
+            <p role="status" className="flex items-start gap-2 font-medium text-green-800 dark:text-green-300">
+              <FiCheckCircle className="mt-1 shrink-0" aria-hidden="true" />
+              Thanks for reaching out! Your message was sent.
+            </p>
+          )}
+          {formState === 'error' && (
+            <p role="alert" className="text-red-800 dark:text-red-300">
+              I couldn’t receive your message. Please try again or{' '}
+              <a className="font-semibold underline underline-offset-4" href="mailto:chaseroohms@gmail.com">email me directly</a>.
+            </p>
+          )}
+
+          <button type="submit" disabled={submitting} className="btn-primary mt-1">
+            {submitting ? 'Sending…' : <>Send message <FiSend aria-hidden="true" /></>}
+          </button>
+        </form>
       </div>
     </>
   );

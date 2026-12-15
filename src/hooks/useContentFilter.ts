@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { useLocation, useSearchParams, type Location } from 'react-router-dom';
 
 interface FilterableItem {
   topics?: string[];
@@ -11,9 +11,15 @@ interface FilterableItem {
 }
 
 export function useContentFilter<T extends FilterableItem>(items: T[]) {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const [urlParams, setSearchParams] = useSearchParams();
+  // Router navigation is deferred, but controlled inputs need the new value
+  // immediately. Use the draft only until navigation (including Back) commits.
+  const [draft, setDraft] = useState<{ from: Location; value: URLSearchParams }>();
+  const searchParams = draft?.from === location ? draft.value : urlParams;
   const selectedTopic = searchParams.get('topic') || 'All';
-  const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
+  const searchQuery = searchParams.get('search') || '';
+  const isFiltering = searchQuery !== '' || selectedTopic !== 'All';
 
   // Get all unique topics sorted by occurrence count and recency
   const allTopics = useMemo(() => {
@@ -63,27 +69,35 @@ export function useContentFilter<T extends FilterableItem>(items: T[]) {
     });
   }, [items, selectedTopic, searchQuery]);
 
-  const handleSearchChange = (value: string) => {
-    setSearchQuery(value);
-    const newParams: Record<string, string> = {};
-    if (value) newParams.search = value;
-    if (selectedTopic !== 'All') newParams.topic = selectedTopic;
-    setSearchParams(newParams);
-  };
+  function updateFilters(search: string, topic: string, replace = false) {
+    const params = new URLSearchParams(searchParams);
+    // Changing the results should restart both project lists.
+    params.delete('page');
+    params.delete('personalPage');
+    if (search) params.set('search', search);
+    else params.delete('search');
+    if (topic !== 'All') params.set('topic', topic);
+    else params.delete('topic');
+    setDraft({ from: location, value: params });
+    setSearchParams(params, { replace });
+  }
 
-  const handleTopicChange = (topic: string) => {
-    const newParams: Record<string, string> = {};
-    if (searchQuery) newParams.search = searchQuery;
-    if (topic !== 'All') newParams.topic = topic;
-    setSearchParams(newParams);
-  };
+  function filterFromCard(topic: string) {
+    // Keep visitors oriented when the card they just used leaves the results.
+    updateFilters(searchQuery, topic);
+    document.getElementById('topic-select')?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
 
   return {
     searchQuery,
     selectedTopic,
     allTopics,
+    isFiltering,
     filteredItems,
-    handleSearchChange,
-    handleTopicChange,
+    handleSearchChange: (value: string) => updateFilters(value, selectedTopic, true),
+    handleTopicChange: (topic: string) => updateFilters(searchQuery, topic),
+    resetFilters: () => updateFilters('', 'All'),
+    filterFromCard,
   };
 }

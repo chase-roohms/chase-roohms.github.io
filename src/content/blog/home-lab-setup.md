@@ -11,7 +11,7 @@ icon: "FaDollarSign"
 ---
 
 <figure class="my-6">
-  <img src="/blog-images/homelab-header.webp" alt="Server rack showcasing a a server, network switch, Raspberry Pis, and a network attached storage" class="rounded-lg w-full" width="1920" height="716" loading="eager" fetchpriority="high" />
+  <img src="/blog-images/homelab-header.webp" alt="Home lab rack with a server, network switch, Raspberry Pis and network-attached storage" class="rounded-lg w-full" width="1920" height="717" loading="eager" fetchpriority="high" />
   <figcaption class="text-center text-sm text-gray-400 mt-2">My homelab today, after numerous upgrades</figcaption>
 </figure>
 

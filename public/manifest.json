@@ -4,8 +4,8 @@
   "description": "Senior Software Engineer on the AI Developer Platform team at SolarWinds, building enterprise AI infrastructure and developer tooling",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f0f0f",
-  "theme_color": "#0f0f0f",
+  "background_color": "#151514",
+  "theme_color": "#151514",
   "orientation": "portrait-primary",
   "icons": [
     {

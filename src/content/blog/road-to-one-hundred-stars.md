@@ -46,7 +46,7 @@ This works because open source projects with visible contributor activity feel a
 
 You do have to make the issues actually good though. A lot of so-called good first issues are either too vague, too annoying, or secretly require a full understanding of the codebase. The ones that worked best for me were small, self-contained, and easy to explain. A new contributor should be able to read the issue, find the relevant files, and make progress without reverse engineering the whole app.
 
-That early contributor momentum mattered a lot more than I expected. [Here](https://github.com/transmute-app/transmute/issues?q=is%3Aissue%20state%3Aclosed%20label%3A%22good%20first%20issue%22) you can find the actual closed `good first issue`s in my repository.
+That early contributor momentum mattered a lot more than I expected. For examples, see [Transmute’s closed issues labeled “good first issue”](https://github.com/transmute-app/transmute/issues?q=is%3Aissue%20state%3Aclosed%20label%3A%22good%20first%20issue%22).
 
 ## 3. One Good LinkedIn Post
 

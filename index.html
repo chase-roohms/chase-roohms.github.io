@@ -3,16 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f0f0f" />
+    <meta name="theme-color" content="#151514" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Chase Roohms" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" />
-    <link rel="preload" as="image" href="/headshot-hero-1000.webp" imagesrcset="/headshot-hero-600.webp 696w, /headshot-hero-1000.webp 1160w" imagesizes="(min-width: 768px) 34.8rem, 95vw" fetchpriority="high" />
     <!-- Title, description, canonical, and other meta tags are dynamically managed by React Helmet in each page component -->
     
     <!-- Google Analytics -->
@@ -34,17 +31,17 @@
         root.classList.remove('dark', 'light');
         root.classList.add(dark ? 'dark' : 'light');
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', dark ? '#0f0f0f' : '#f6f5f3');
+        if (meta) meta.setAttribute('content', dark ? '#151514' : '#faf9f6');
       })();
     </script>
     <style>
       html, body {
-        background-color: #f6f5f3;
+        background-color: #faf9f6;
         margin: 0;
         padding: 0;
       }
       html.dark, html.dark body {
-        background-color: #0f0f0f;
+        background-color: #151514;
       }
     </style>
     <!-- Single Page Apps GitHub Pages redirect script -->
@@ -62,7 +59,7 @@
       }(window.location))
     </script>
   </head>
-  <body>
+  <body id="top">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

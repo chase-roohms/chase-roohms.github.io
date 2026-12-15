@@ -5,6 +5,7 @@ import ScrollToTop from './components/ScrollToTop';
 import ErrorBoundary from './components/ErrorBoundary';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 import Home from './pages/Home';
+import BlogPostRoute from './pages/BlogPostRoute';
 
 // Lazy-load non-critical routes for code splitting.
 // lazyWithRetry recovers from transient chunk-load failures that would
@@ -12,7 +13,6 @@ import Home from './pages/Home';
 const About = lazyWithRetry(() => import('./pages/About'));
 const Projects = lazyWithRetry(() => import('./pages/Projects'));
 const Blog = lazyWithRetry(() => import('./pages/Blog'));
-const BlogPost = lazyWithRetry(() => import('./pages/BlogPost'));
 const Contact = lazyWithRetry(() => import('./pages/Contact'));
 const NotFound = lazyWithRetry(() => import('./pages/NotFound'));
 
@@ -26,19 +26,19 @@ declare global {
 
 // Google Analytics pageview tracker
 function usePageTracking() {
-  const location = useLocation();
+  const { pathname, search } = useLocation();
   
   useEffect(() => {
     // Check if gtag exists (it won't in development without GA ID)
     if (typeof window.gtag !== 'undefined') {
       // Send pageview event
       window.gtag('event', 'page_view', {
-        page_path: location.pathname + location.search,
+        page_path: pathname + search,
         page_location: window.location.href,
         page_title: document.title,
       });
     }
-  }, [location]);
+  }, [pathname, search]);
 }
 
 function AppContent() {
@@ -46,17 +46,17 @@ function AppContent() {
 
   return (
     <>
-      <ScrollToTop />
       <Layout>
         <ErrorBoundary>
-          <Suspense fallback={<div className="min-h-screen" />}>
+          <Suspense fallback={<div className="section-container page-body min-h-[calc(100dvh-var(--header-height))]" role="status">Loading…</div>}>
+            <ScrollToTop />
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/about/" element={<About />} />
               <Route path="/projects/" element={<Projects />} />
               <Route path="/news/" element={<Navigate to="/" replace />} />
               <Route path="/blog/" element={<Blog />} />
-              <Route path="/blog/:slug/" element={<BlogPost />} />
+              <Route path="/blog/:slug/" element={<BlogPostRoute />} />
               <Route path="/contact/" element={<Contact />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

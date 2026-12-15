@@ -1,124 +1,111 @@
-import { useState, useEffect, useMemo, isValidElement, type ReactNode } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import ReactMarkdown, { type Components } from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import rehypeHighlight from 'rehype-highlight';
-import rehypeRaw from 'rehype-raw';
-import { getBlogPost, getBlogPostSync, getRelatedPostsSync, getAllBlogPostsSync, type BlogPost } from '../utils/blogLoader';
+import { useState, useEffect, useMemo, useRef, isValidElement, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import { FiArrowLeft, FiArrowRight, FiCheck, FiClock, FiCopy, FiEye } from 'react-icons/fi';
+import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
+import { toJsxRuntime } from 'hast-util-to-jsx-runtime';
+import type { Root } from 'hast';
+import type { Components } from 'react-markdown';
+import 'highlight.js/styles/github-dark.css';
+import { getRelatedPostsSync, getAllBlogPostsSync, type BlogPost as Post } from '../utils/blogLoader';
+import { fetchBlogViews } from '../utils/blogStats';
 import { getSeriesNeighbors } from '../utils/blogSeries';
 import { formatDate } from '../utils/dateFormatter';
 import { getPageTitle } from '../utils/pageTitle';
-import { FaUsers, FaRobot, FaCloud, FaArrowLeft, FaCalendar, FaCopy, FaCheck, FaClock, FaEye, FaDollarSign, FaStar, FaBalanceScale, FaDocker, FaGithub, FaHome, FaExchangeAlt, FaUserTie, FaSyncAlt, FaArrowRight } from 'react-icons/fa';
-import type { IconType } from 'react-icons';
-
-// Explicit icon map instead of wildcard imports to avoid bundling all 15k+ icons
-const blogIconMap: Record<string, IconType> = {
-  FaUsers, FaRobot, FaDollarSign, FaStar, FaBalanceScale, FaDocker, FaGithub, FaHome, FaExchangeAlt, FaUserTie, FaSyncAlt, FaCloud,
-};
-import { Helmet } from 'react-helmet-async';
 import BlogPostCard from '../components/BlogPostCard';
 import ShareButtons from '../components/ShareButtons';
-import 'highlight.js/styles/github-dark.css';
+import ArticleImage from '../components/ArticleImage';
+import ArticleOutline, { type ArticleSection } from '../components/ArticleOutline';
+import { useCopy } from '../hooks/useCopy';
 
-function CodeBlock({ children, className }: { children: React.ReactNode; className?: string }) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    // Extract text content for copying
-    const getTextContent = (node: ReactNode): string => {
-      if (typeof node === 'string') return node;
-      if (Array.isArray(node)) return node.map(getTextContent).join('');
-      if (isValidElement<{ children?: ReactNode }>(node) && node.props.children) {
-        return getTextContent(node.props.children);
-      }
-      return '';
-    };
-    
-    const textContent = getTextContent(children);
-    await navigator.clipboard.writeText(textContent);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+function CodeBlock({ children }: { children?: ReactNode }) {
+  const pre = useRef<HTMLPreElement>(null);
+  const { status, copy } = useCopy();
+  const language = isValidElement<{ className?: string }>(children)
+    ? children.props.className?.match(/language-(\S+)/)?.[1]
+    : undefined;
 
   return (
-    <div className="relative group not-prose">
-      <button
-        onClick={handleCopy}
-        className="absolute right-3 top-3 p-1.5 rounded-md bg-gray-800 hover:bg-gray-700 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100 z-10"
-        aria-label="Copy code"
+    <div className="not-prose surface my-7 overflow-hidden rounded-xl">
+      <div className="flex items-center justify-between gap-3 border-b border-gray-800 px-4">
+        <span className="eyebrow">{language ?? 'Code'}</span>
+        <button type="button" onClick={() => copy(pre.current?.textContent ?? '')}
+          className="text-link shrink-0" aria-label="Copy code">
+          {status === 'copied' ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
+          <span aria-live="polite">{status === 'copied' ? 'Copied' : 'Copy'}</span>
+        </button>
+      </div>
+      {status === 'error' && <p role="alert" className="px-4 pt-4 text-sm">Select the code to copy it manually.</p>}
+      <pre
+        ref={pre}
+        tabIndex={0}
+        className="overflow-x-auto text-sm leading-relaxed focus-visible:-outline-offset-2"
+        onKeyDown={event => {
+          // WebKit doesn't scroll a focused pre with the arrow keys.
+          if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          const block = event.currentTarget;
+          if (block.scrollWidth <= block.clientWidth) return;
+          event.preventDefault();
+          block.scrollBy(event.key === 'ArrowRight' ? 48 : -48, 0);
+        }}
       >
-        {copied ? <FaCheck className="w-3.5 h-3.5 text-green-400" /> : <FaCopy className="w-3.5 h-3.5 text-gray-400" />}
-      </button>
-      <pre className={className}>
-        <code className={className}>{children}</code>
+        {children}
       </pre>
     </div>
   );
 }
 
-export default function BlogPost() {
-  const { slug } = useParams<{ slug: string }>();
-  const syncPost = useMemo(() => (slug ? getBlogPostSync(slug) : null), [slug]);
-  const seriesInfo = useMemo(() => (slug ? getSeriesNeighbors(getAllBlogPostsSync(), slug) : null), [slug]);
+// Lazy figures can use their actual layout width. Eager covers need a size
+// the preload scanner can resolve before layout.
+const articleSizes = '(max-width: 54.5rem) 88vw, 48rem';
+
+const markdownComponents: Components = {
+  pre: CodeBlock,
+  img({ node, alt, loading = 'lazy', ...props }) {
+    const sizes = loading === 'lazy' ? `auto, ${articleSizes}` : articleSizes;
+    const image = { alt: alt ?? '', loading, sizes: props.srcSet ? sizes : undefined, ...props };
+    if (node?.properties['data-expandable'] !== undefined) return <ArticleImage {...image} />;
+    return <img {...image} />;
+  },
+  a({ node: _node, href, children, ...props }) {
+    const external = typeof href === 'string' && /^https?:\/\//i.test(href);
+    return external ? (
+      <a href={href} target="_blank" rel="noopener noreferrer" {...props}>{children}</a>
+    ) : (
+      <a href={href} {...props}>{children}</a>
+    );
+  },
+};
+
+export interface ArticleBody {
+  tree: Root;
+  sections: ArticleSection[];
+  hasEmbeddedCover: boolean;
+}
+
+function PostViews({ slug }: { slug: string }) {
+  const [views, setViews] = useState<number>();
+  useEffect(() => {
+    fetchBlogViews(slug).then(setViews);
+  }, [slug]);
+
+  if (!views) return null;
+  return (
+    <span className="inline-flex items-center gap-1.5" title="Views, updated every 6 hours">
+      <FiEye aria-hidden="true" /> {views.toLocaleString()} views
+    </span>
+  );
+}
+
+export default function BlogPost({ post, body }: { post: Post; body: ArticleBody }) {
+  const { slug } = post;
+  const seriesInfo = useMemo(() => getSeriesNeighbors(getAllBlogPostsSync(), slug), [slug]);
   const relatedPosts = useMemo(() => {
-    if (!slug) return [];
     // Skip posts already linked by the series prev/next navigation
     const linked = new Set([seriesInfo?.prev?.slug, seriesInfo?.next?.slug]);
     return getRelatedPostsSync(slug, 5).filter(p => !linked.has(p.slug)).slice(0, 2);
   }, [slug, seriesInfo]);
-  // Async results are keyed by slug so stale results from a previous post are ignored
-  const [loaded, setLoaded] = useState<{ slug: string; post: BlogPost } | null>(null);
-  const [loadError, setLoadError] = useState<{ slug: string; message: string } | null>(null);
-
-  const post = loaded && loaded.slug === slug ? loaded.post : syncPost;
-  const error = loadError && loadError.slug === slug ? loadError.message : null;
-
-  useEffect(() => {
-    if (!slug || !syncPost) {
-      return;
-    }
-
-    getBlogPost(slug)
-      .then((loadedPost) => {
-        if (loadedPost) {
-          setLoaded({ slug, post: loadedPost });
-        }
-      })
-      .catch(err => {
-        console.error('Error loading blog post:', err);
-        setLoadError({ slug, message: 'Failed to refresh blog metadata' });
-      });
-  }, [slug, syncPost]);
-
-  if (error) {
-    return (
-      <div className="section-container py-8 md:py-20">
-        <div className="max-w-3xl mx-auto">
-          <h1 className="text-4xl font-bold mb-4">Error Loading Post</h1>
-          <p className="text-gray-400 mb-6">{error}</p>
-          <Link to="/blog/" className="btn-primary inline-flex items-center gap-2">
-            <FaArrowLeft /> Back to Blog
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  if (!post) {
-    return (
-      <div className="section-container py-8 md:py-20">
-        <div className="max-w-3xl mx-auto">
-          <h1 className="text-4xl font-bold mb-4">Post Not Found</h1>
-          <p className="text-gray-400 mb-6">
-            The blog post you're looking for doesn't exist.
-          </p>
-          <Link to="/blog/" className="btn-primary inline-flex items-center gap-2">
-            <FaArrowLeft /> Back to Blog
-          </Link>
-        </div>
-      </div>
-    );
-  }
 
   // Social/structured-data image URLs must be absolute, while post frontmatter may use root-relative paths.
   const absoluteImage = post.image
@@ -170,164 +157,87 @@ export default function BlogPost() {
         <meta name="twitter:title" content={post.title} />
         <meta name="twitter:description" content={post.description} />
         {absoluteImage && <meta name="twitter:image" content={absoluteImage} />}
-        {post.image && <link rel="preload" as="image" href={post.image} />}
         <link rel="canonical" href={`https://chaseroohms.com/blog/${post.slug}/`} />
         <script type="application/ld+json">
           {JSON.stringify(jsonLd)}
         </script>
       </Helmet>
-      <div className="section-container py-8 md:py-20">
-        <div className="max-w-3xl mx-auto">
-        {/* Post Header */}
+      <div className="section-container page-body article-page">
         <article>
-          <header className="mb-10">
-            {seriesInfo && (
-              <Link
-                to={`/blog/#series-${seriesInfo.series.id}`}
-                className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-gray-400 transition-colors hover:text-ivory"
-              >
-                {seriesInfo.series.name}
-                {seriesInfo.series.numbered && (
-                  <>
-                    <span className="text-gray-600">·</span>
-                    <span>
-                      Part {seriesInfo.part} of {seriesInfo.total}
-                    </span>
-                  </>
-                )}
+          <header className="mb-9">
+            <div className="article-actions mb-4 flex items-center justify-between gap-4">
+              <Link className="text-link back-link text-gray-400" to={seriesInfo ? `/blog/#series-${seriesInfo.series.id}` : '/blog/'}>
+                <FiArrowLeft aria-hidden="true" />
+                {seriesInfo?.series.name ?? 'All posts'}
+                {seriesInfo?.series.numbered && ` · Part ${seriesInfo.part} of ${seriesInfo.total}`}
               </Link>
-            )}
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 flex items-center gap-3">
-              {post.icon && (() => {
-                const IconComponent = blogIconMap[post.icon];
-                return IconComponent ? <IconComponent className="text-primary-400" /> : null;
-              })()}
-              {post.title}
-            </h1>
-            
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-gray-400 mb-4">
-              <span className="flex items-center gap-2">
-                <FaCalendar className="w-4 h-4" />
-                {formatDate(post.date)}
-              </span>
-              {post.readingTime && (
-                <>
-                  <span>•</span>
-                  <span className="flex items-center gap-2">
-                    <FaClock className="w-4 h-4" />
-                    {post.readingTime} min read
-                  </span>
-                </>
-              )}
-              {post.views !== undefined && post.views > 0 && (
-                <>
-                  <span>•</span>
-                  <span className="flex items-center gap-2 group/views relative">
-                    <FaEye className="w-4 h-4" />
-                    {post.views.toLocaleString()} views
-                    <span className="absolute hidden group-hover/views:block bg-gray-950 text-gray-50 text-xs rounded py-1 px-2 -mt-14 left-0 whitespace-nowrap border border-gray-700 z-10">
-                      Blog views (updates every 6 hours)
-                    </span>
-                  </span>
-                </>
-              )}
-            </div>
-
-            <p className="text-xl text-gray-300 mb-6 max-w-3xl">
-              {post.description}
-            </p>
-
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex flex-wrap gap-2">
-                {post.topics.map(topic => (
-                  <Link
-                    key={topic}
-                    to={`/blog?topic=${encodeURIComponent(topic)}`}
-                    className="text-sm bg-gray-900 text-gray-300 border border-gray-700 px-3 py-1 rounded-full hover:border-gray-500 hover:text-gray-100 transition-colors"
-                    aria-label={`Filter blog posts by ${topic}`}
-                    title={`Filter blog posts by ${topic}`}
-                  >
-                    {topic}
-                  </Link>
-                ))}              </div>
               <ShareButtons
                 url={`https://chaseroohms.com/blog/${post.slug}/`}
                 title={post.title}
                 description={post.description}
               />
             </div>
+            <h1 id="introduction" tabIndex={-1} className="text-[clamp(2.25rem,5vw,4rem)] font-[650] leading-[1.06] tracking-[-.035em]">
+              {post.title}
+            </h1>
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-gray-400">
+              <time dateTime={post.date}>{formatDate(post.date)}</time>
+              {post.readingTime && (
+                <span className="inline-flex items-center gap-1.5">
+                  <FiClock aria-hidden="true" /> {post.readingTime} min read
+                </span>
+              )}
+              <PostViews slug={slug} />
+            </div>
+            <p className="my-6 text-xl leading-relaxed tracking-[-.02em] text-gray-300 sm:text-[1.375rem]">{post.description}</p>
+            <div className="flex flex-wrap items-center gap-2 border-b border-gray-800 pb-5">
+              {post.topics.map(topic => (
+                <Link key={topic} to={`/blog/?topic=${encodeURIComponent(topic)}`} className="topic"
+                  aria-label={`Filter blog posts by ${topic}`}>
+                  {topic}
+                </Link>
+              ))}
+            </div>
           </header>
 
-          {/* Post Content */}
-          <div className="prose dark:prose-invert prose-lg max-w-[68ch]
-            prose-headings:text-gray-100
-            prose-p:text-gray-300
-            prose-a:text-ivory prose-a:underline prose-a:decoration-primary-400/60 prose-a:underline-offset-4 hover:prose-a:decoration-primary-400
-            prose-strong:text-gray-100
-            prose-code:text-gray-200 prose-code:bg-gray-900 prose-code:font-normal prose-code:px-2 prose-code:py-1 prose-code:rounded
-            prose-pre:bg-gray-900 prose-pre:border prose-pre:border-gray-800
-            prose-ul:text-gray-300 prose-ol:text-gray-300
-            prose-li:text-gray-300
-            prose-blockquote:text-gray-400 prose-blockquote:border-gray-700 prose-blockquote:font-normal
-            prose-img:rounded-lg prose-img:h-auto
-            prose-figcaption:text-center prose-figcaption:text-sm prose-figcaption:text-gray-400 prose-figcaption:mt-2
-          ">
-            <ReactMarkdown 
-              remarkPlugins={[remarkGfm]}
-              rehypePlugins={[rehypeRaw, rehypeHighlight]}
-              components={{
-                code({ node: _node, className, children, ...props }) {
-                  const match = /language-(\w+)/.exec(className || '');
-                  
-                  // If no language match, render as inline code
-                  if (!match) {
-                    return <code className={className} {...props}>{children}</code>;
-                  }
-                  
-                  // For code blocks, preserve the syntax-highlighted children
-                  return <CodeBlock className={className}>{children}</CodeBlock>;
-                },
-                img({ src, alt, className, ...props }) {
-                  const altText = alt || 'Blog post image';
-                  return <img src={src} alt={altText} className={className} loading="lazy" {...props} />;
-                },
-                a({ href, children, ...props }) {
-                  const isExternal = typeof href === 'string' && /^https?:\/\//i.test(href);
-
-                  if (isExternal) {
-                    return (
-                      <a href={href} target="_blank" rel="noopener" {...props}>
-                        {children}
-                      </a>
-                    );
-                  }
-
-                  return <a href={href} {...props}>{children}</a>;
-                }
-              } satisfies Components}
-            >
-              {post.content}
-            </ReactMarkdown>
+          {body.sections.length > 1 && <ArticleOutline sections={body.sections} />}
+          <div className="article-content">
+            {post.image && !body.hasEmbeddedCover && (
+              <img
+                src={post.image} srcSet={post.imageSrcSet} sizes={post.imageSrcSet && articleSizes}
+                alt="" fetchPriority="high" className="mb-9 aspect-[2.25] w-full rounded-xl object-cover"
+              />
+            )}
+            <div className="prose max-w-none text-[1.0625rem] leading-[1.78] [overflow-wrap:anywhere] dark:prose-invert sm:prose-lg
+              prose-headings:font-semibold prose-headings:tracking-[-.03em] prose-headings:text-gray-100
+              prose-p:text-gray-200 prose-strong:text-gray-100
+              prose-a:text-ivory prose-a:underline prose-a:decoration-accent/80 prose-a:underline-offset-4 hover:prose-a:text-primary-400
+              prose-code:rounded prose-code:bg-gray-800/60 prose-code:px-1.5 prose-code:py-0.5 prose-code:font-normal prose-code:text-gray-200
+              prose-li:text-gray-200 prose-blockquote:border-accent prose-blockquote:font-normal
+              prose-img:mx-auto prose-img:h-auto prose-img:rounded-xl
+              prose-figcaption:mt-2 prose-figcaption:text-center prose-figcaption:text-sm prose-figcaption:text-gray-400">
+              {toJsxRuntime(body.tree, { Fragment, jsx, jsxs, components: markdownComponents, passNode: true })}
+            </div>
           </div>
         </article>
 
         {/* Series navigation */}
         {seriesInfo && (seriesInfo.prev || seriesInfo.next) && (
           <nav aria-label={`${seriesInfo.series.name} series`} className="mt-16 pt-8 border-t border-gray-800">
-            <p className="text-sm font-medium text-gray-400 mb-4">
+            <p className="eyebrow mb-4">
               More in {seriesInfo.series.name}
             </p>
             <div className="grid gap-4 sm:grid-cols-2">
               {seriesInfo.prev ? (
                 <Link to={`/blog/${seriesInfo.prev.slug}/`} className="group surface rounded-xl p-5 transition-colors hover:border-gray-600">
-                  <span className="flex items-center gap-2 text-xs text-gray-500"><FaArrowLeft /> {seriesInfo.series.numbered ? `Part ${seriesInfo.part - 1}` : 'Previous'}</span>
-                  <span className="mt-2 block font-semibold text-gray-100 group-hover:text-ivory">{seriesInfo.prev.title}</span>
+                  <span className="flex items-center gap-2 text-xs text-gray-500"><FiArrowLeft /> {seriesInfo.series.numbered ? `Part ${seriesInfo.part - 1}` : 'Previous'}</span>
+                  <span className="mt-2 block font-semibold text-gray-100 group-hover:text-primary-400">{seriesInfo.prev.title}</span>
                 </Link>
               ) : <span className="hidden sm:block" />}
               {seriesInfo.next && (
                 <Link to={`/blog/${seriesInfo.next.slug}/`} className="group surface rounded-xl p-5 text-right transition-colors hover:border-gray-600">
-                  <span className="flex items-center justify-end gap-2 text-xs text-gray-500">{seriesInfo.series.numbered ? `Part ${seriesInfo.part + 1}` : 'Next'} <FaArrowRight /></span>
-                  <span className="mt-2 block font-semibold text-gray-100 group-hover:text-ivory">{seriesInfo.next.title}</span>
+                  <span className="flex items-center justify-end gap-2 text-xs text-gray-500">{seriesInfo.series.numbered ? `Part ${seriesInfo.part + 1}` : 'Next'} <FiArrowRight /></span>
+                  <span className="mt-2 block font-semibold text-gray-100 group-hover:text-primary-400">{seriesInfo.next.title}</span>
                 </Link>
               )}
             </div>
@@ -337,28 +247,26 @@ export default function BlogPost() {
         {/* Related Posts */}
         {relatedPosts.length > 0 && (
           <div className="mt-16 pt-8 border-t border-gray-800">
-            <h2 className="text-2xl font-bold mb-6">Related posts</h2>
-            <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
+            <h2 className="section-heading mb-6">Related posts</h2>
+            <div className="grid gap-8 sm:grid-cols-2">
               {relatedPosts.map(relatedPost => (
                 <BlogPostCard
                   key={relatedPost.slug}
                   post={relatedPost}
-                  showTopics={true}
                 />
               ))}
             </div>
           </div>
         )}
 
-        {/* Back to Blog */}
+        {/* Back to blog */}
         <div className="mt-12 pt-8 border-t border-gray-800">
           <Link 
             to="/blog/" 
-            className="btn-secondary inline-flex items-center gap-2"
+            className="btn-secondary back-link"
           >
-            <FaArrowLeft /> Back to Blog
+            <FiArrowLeft /> Back to blog
           </Link>
-        </div>
         </div>
       </div>
     </>

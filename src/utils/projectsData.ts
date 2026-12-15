@@ -16,7 +16,7 @@ import dumpsterrHeader from '../assets/images/dumpsterr-header.webp';
 import marvelPostersHeader from '../assets/images/marvel-posters-header.webp';
 //import cloudflareWorkerHeader from '../assets/images/cloudflare-worker-error-header.webp'
 //import schemaValidatorHeader from '../assets/images/schema-validator-header.webp'
-import transmuteHeader from '../assets/images/transmute-converter.webp'
+import transmuteHeader from '../assets/images/transmute-feature.webp'
 import itsmMaturityPlaybookHeader from '../assets/images/itsm-maturity-playbook-header.webp'
 
 export interface Project {
