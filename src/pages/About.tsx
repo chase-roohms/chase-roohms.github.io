@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { FiArrowUpRight, FiBookOpen, FiBriefcase, FiDownload, FiMapPin } from 'react-icons/fi';
+import { FiLayers, FiArrowUpRight, FiBookOpen, FiBriefcase, FiDownload, FiMapPin } from 'react-icons/fi';
 import { Helmet } from 'react-helmet-async';
 import Skills from '../components/Skills';
 import BiographyText from '../components/BiographyText';
@@ -72,23 +72,26 @@ export default function About() {
 
         <section aria-label="Background" className="resume-section">
           <aside aria-label="Quick facts" className="grid items-center gap-5 max-sm:relative sm:grid-cols-[auto_1fr] lg:grid-cols-1">
-            <img src={headshot} width={1474} height={1475} alt={name} className="aspect-square rounded-2xl object-cover max-sm:absolute max-sm:right-0 max-sm:top-0 max-sm:w-[24%] max-sm:rounded-full sm:w-40 lg:w-60" />
+            <img src={headshot} width={1474} height={1475} alt={name} className="aspect-square rounded-2xl object-cover max-sm:absolute max-sm:right-0 max-sm:top-0 max-sm:w-[24%] max-sm:rounded-full sm:w-40 lg:w-64" />
             <div>
               <h2 className="mb-4 text-2xl font-semibold max-sm:pr-[26%]">{name}</h2>
               <ul className="space-y-2.5 text-gray-300">
                 <li className="flex items-center gap-3"><FiMapPin aria-hidden="true" />{location}</li>
                 <li className="flex items-center gap-3"><FiBriefcase aria-hidden="true" />Senior Software Engineer</li>
                 <li className="flex items-center gap-3"><FiBookOpen aria-hidden="true" />BS in Computer Science</li>
+                <li className="flex items-center gap-3">
+                  <FiLayers aria-hidden="true" />
+                  <a href="https://transmute.sh" target="_blank" rel="noopener noreferrer" className="text-link -my-2 text-base">
+                    Founder of Transmute <FiArrowUpRight aria-hidden="true" />
+                  </a>
+                </li>
               </ul>
-              <a href="https://transmute.sh" target="_blank" rel="noopener noreferrer" className="text-link mt-1 text-base">
-                Founder of Transmute <FiArrowUpRight aria-hidden="true" />
-              </a>
             </div>
           </aside>
           <div className="space-y-5">
             <BiographyText
               paragraphs={biography}
-              className="text-[1.0625rem] leading-[1.7] text-gray-300 first:text-xl first:font-medium first:leading-relaxed first:tracking-tight first:text-gray-100 sm:text-lg sm:first:text-[1.4rem]"
+              className="text-[1.0625rem] leading-[1.7] text-gray-300 sm:text-lg/[1.7] xl:text-xl/[1.7]"
             />
           </div>
         </section>
