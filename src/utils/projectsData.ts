@@ -1,3 +1,4 @@
+import arrchimedesHeader from '../assets/images/arrchimedes-header.webp';
 import opsgenieSwirHeader from '../assets/images/opsgenie-swir-header.webp';
 import legendkeeperMcpHeader from '../assets/images/legendkeeper-mcp-header.webp';
 import homelabHeader from '../assets/images/homelab-header.webp';
@@ -33,6 +34,17 @@ export interface Project {
 }
 
 export const professionalProjects: Project[] = [
+  {
+    id: 'arrchimedes',
+    fullDate: '2026-12-14',
+    title: 'Arrchimedes',
+    description: 'MCP server that lets AI assistants search your Plex library, check what’s playing, and troubleshoot stalled imports in Sonarr and Radarr.',
+    tech: ['Python', 'Docker', 'MCP', 'AI'],
+    image: arrchimedesHeader,
+    link: 'https://github.com/chase-roohms/arrchimedes',
+    github_link: 'https://github.com/chase-roohms/arrchimedes',
+    ghcr_link: 'https://ghcr.io/chase-roohms/arrchimedes',
+  },
   {
     id: 'itsm-maturity-playbook-live',
     fullDate: '2026-11-24',
