@@ -77,8 +77,8 @@ cv:
         summary: Open-source, self-hosted file converter that handles images, video, audio, data, documents, and more.
         highlights:
           - Architected and developed a full-stack file conversion platform using Python/FastAPI, React/TypeScript, and six open-source conversion engines.
-          - Grew the project to 1,400+ GitHub stars, 100 forks, and 1M+ container pulls, demonstrating substantial open-source adoption.
-          - Built and maintained an open-source contributor community of 35 contributors, coordinating contributions, reviewing code, and guiding the project's technical direction.
+          - Grew the project to 1,500+ GitHub stars, 100+ forks, and 1M+ container pulls, demonstrating substantial open-source adoption.
+          - Built and maintained an open-source contributor community of 50+ contributors, coordinating contributions, reviewing code, and guiding the project's technical direction.
       #- name: Dumpsterr
       #  #date: 2026-01
       #  start_date:
