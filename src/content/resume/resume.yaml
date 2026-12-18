@@ -33,10 +33,10 @@ cv:
         end_date: present
         location: Austin, TX # Only put on first entry
         highlights:
-          - Own the operation and evolution of Factory's agentic software development platform, enabling autonomous AI workflows across the engineering organization.
-          - Manage enterprise LLM infrastructure spanning AWS Bedrock, Azure AI Foundry, and Aperture (LLM gateway), with a focus on secure model access, governance, and cost controls.
-          - Develop and maintain Model Context Protocol (MCP) integrations and developer tooling to connect AI agents with internal systems and engineering workflows.
-          - Drive engineering-wide AI adoption through platform enablement, reusable integrations, and collaboration with development teams.
+          - Rolled out Aperture, a self-service LLM gateway, to 440 engineers, replacing direct AWS Bedrock access with centralized model governance, access controls, and usage limits.
+          - Own the operation and evolution of Factory’s agentic development platform, designing identity and access architecture for interactive and delegated AI agents, including authentication, repository access, and work attribution.
+          - Built a Go-based analytics platform on AWS ECS Fargate, tracking $350K+ in monthly AI usage across six sources and providing engineering leadership with budget forecasts and delivery performance insights.
+          - Developed a Model Context Protocol (MCP) server with 26 read-only tools, enabling Glean and Aperture assistants to query AI spend, license coverage, and engineering delivery metrics while enforcing existing user permissions.
       - company: SolarWinds
         position: Senior AI Operations Engineer
         start_date: 2026-07
