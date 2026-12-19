@@ -1,3 +1,4 @@
+import modernOpsUnfilteredHeader from '../assets/images/modern-ops-unfiltered-header.webp';
 import arrchimedesHeader from '../assets/images/arrchimedes-header.webp';
 import opsgenieSwirHeader from '../assets/images/opsgenie-swir-header.webp';
 import legendkeeperMcpHeader from '../assets/images/legendkeeper-mcp-header.webp';
@@ -34,6 +35,15 @@ export interface Project {
 }
 
 export const professionalProjects: Project[] = [
+  {
+    id: 'modern-ops-unfiltered-ep-15',
+    fullDate: '2026-12-16',
+    title: 'Modern Ops Unfiltered',
+    description: 'Michael DSpain helped me land my SolarWinds internship. On episode 15, I joined him and Amy Abel to talk about our LLM gateway, AI in interviews, and how new grads can break in.',
+    tech: ['Podcast', 'AI', 'Careers'],
+    image: modernOpsUnfilteredHeader,
+    link: 'https://www.youtube.com/watch?v=EIiTZK8TLak',
+  },
   {
     id: 'arrchimedes',
     fullDate: '2026-12-14',
