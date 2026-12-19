@@ -46,6 +46,7 @@ cv:
           - Reduced average AI cost per user by 56%, from $305 to $135/month, without sacrificing productivity, through model-selection guidance, targeted user education, budget controls, and proactive usage management.
           - Increased weekly active usage of our core AI platform from 69% to 91% and monthly active usage from 82% to 98% through targeted training, license rotation, adoption campaigns, and data-driven optimization of user access.
           - Built and owned centralized AI cost tracking and reporting, giving leadership visibility into spend trends and helping halt sustained month-over-month cost growth through earlier detection, forecasting, and intervention.
+          - Contributed to SolarWinds’ 2026 Outreach Nucleo Award for Agentic Revenue Pioneer by supporting global revenue teams with AI API provisioning, integration testing, and LLM cost monitoring.
       - company: SolarWinds
         position: DevOps Engineer
         start_date: 2025-10
