@@ -77,8 +77,8 @@ export default function Home() {
             </h1>
             <p className="hero-role">Senior Software Engineer</p>
             <p className="hero-bio">
-              Building the AI Developer Platform at SolarWinds.{' '}<br />
-              Founder of{' '}
+              {profileData.headline}{' '}<br />
+              {profileData.transmuteRole} of{' '}
               <a href="https://transmute.sh" target="_blank" rel="noopener noreferrer">Transmute</a>.
             </p>
             <div className="hero-actions">

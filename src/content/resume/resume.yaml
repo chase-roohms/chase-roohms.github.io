@@ -1,85 +1,68 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/rendercv/rendercv/refs/tags/v2.5/schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rendercv/rendercv/refs/tags/v2.6/schema.json
 cv:
   name: Chase Roohms
-  headline: 
+  headline: Senior Software Engineer | AI Infrastructure & Developer Platforms
   location: Austin, TX
   phone: +1-512-632-4232
   email: chaseroohms@gmail.com
-  photo: 
-  website: 
   social_networks:
     - network: LinkedIn
       username: chaseroohms
     - network: GitHub
       username: chase-roohms
-  custom_connections:
   sections:
     summary:
-      - Senior Software Engineer specializing in AI developer platforms, enterprise LLM infrastructure, and developer productivity. Experienced in operating agentic development platforms, scaling AI tooling to 1,500+ users, optimizing AI costs, and building secure, reliable solutions that accelerate engineering workflows.
-    skills:
-      - label: AI
-        details: Factory, GitHub Copilot, Claude, AWS Bedrock, Azure AI Foundry, Glean, Aperture (LLM Gateway), MCP
-      - label: DevOps
-        details: GitHub Actions, TeamCity, Azure DevOps, CI/CD
-      - label: Cloud & Infrastructure
-        details: AWS, GCP, Docker, Terraform, Linux
-      - label: Languages
-        details: Python, Bash, JavaScript/TypeScript, Java, C++
-    experience:
+      - Software engineer specializing in enterprise LLM infrastructure, agent identity, and developer platforms. Scaled AI access to 1,500 users and built services for model governance and cost forecasting.
+    professional_experience:
       - company: SolarWinds
-        employer: SolarWinds # Custom key: only set on the first role per company to render the group header
+        employer: SolarWinds # Show the company and location once above the first role.
         position: Senior Software Engineer, AI Developer Platform
         start_date: 2026-11
         end_date: present
-        location: Austin, TX # Only put on first entry
+        location: Austin, TX
         highlights:
-          - Rolled out Aperture, a self-service LLM gateway, to 440 engineers, replacing direct AWS Bedrock access with centralized model governance, access controls, and usage limits.
-          - Own the operation and evolution of Factory’s agentic development platform, designing identity and access architecture for interactive and delegated AI agents, including authentication, repository access, and work attribution.
-          - Built a Go-based analytics platform on AWS ECS Fargate, tracking $350K+ in monthly AI usage across six sources and providing engineering leadership with budget forecasts and delivery performance insights.
-          - Developed a Model Context Protocol (MCP) server with 26 read-only tools, enabling Glean and Aperture assistants to query AI spend, license coverage, and engineering delivery metrics while enforcing existing user permissions.
+          - Designed identity and access controls for Factory’s interactive and delegated AI agents using Azure service accounts, OAuth, and API keys. Scoped connector access by agent profile and environment with Tailscale tags.
+          - Replaced direct AWS Bedrock access for 440 engineers with Aperture, a self-service LLM gateway that centralizes model access policies and usage limits.
+          - Built a Go analytics platform on ECS Fargate to track and forecast six-figure monthly AI spend. AWS Lambda converts logs and API data from six sources into Parquet for analysis in Athena and DuckDB.
+          - Developed a Model Context Protocol (MCP) server with 26 read-only tools for AI spending and delivery metrics. Mapped Microsoft Entra SSO identities to application roles, limiting standard users to their own data.
       - company: SolarWinds
         position: Senior AI Operations Engineer
         start_date: 2026-07
         end_date: 2026-11
         highlights:
-          - Scaled enterprise AI (Glean) access 3x, from 500 to 1,500 users, while building the platform capabilities, operational controls, and governance needed to support secure, low-friction adoption across the organization.
-          - Reduced average AI cost per user by 56%, from $305 to $135/month, without sacrificing productivity, through model-selection guidance, targeted user education, budget controls, and proactive usage management.
-          - Increased weekly active usage of our core AI platform from 69% to 91% and monthly active usage from 82% to 98% through targeted training, license rotation, adoption campaigns, and data-driven optimization of user access.
-          - Built and owned centralized AI cost tracking and reporting, giving leadership visibility into spend trends and helping halt sustained month-over-month cost growth through earlier detection, forecasting, and intervention.
-          - Contributed to SolarWinds’ 2026 Outreach Nucleo Award for Agentic Revenue Pioneer by supporting global revenue teams with AI API provisioning, integration testing, and LLM cost monitoring.
+          - Cut average monthly AI cost per user by 56%, from $305 to $135, with budget controls and model selection guidance.
+          - Expanded Glean access from 500 to 1,500 users and centralized AI cost reporting for leadership.
+          - Raised Glean’s active usage from 69% to 91% weekly and 82% to 98% monthly through training and license rotation.
       - company: SolarWinds
         position: DevOps Engineer
         start_date: 2025-10
         end_date: 2026-07
         highlights:
-          - Reduced IT/DevOps overhead and accelerated developer workflows by building an end-to-end self-service platform for access management, repository creation, GCP project provisioning, and other resource requests.
-          - Reduced manually routed Helpdesk tickets by ~70% with a custom-built triage agent that uses LLMs to understand and route incoming requests to the appropriate teams.
-          - Increased GitHub Copilot code acceptance from 14% to 31%, daily active users from ~130 to 500+, and license adoption from 62% to 95% through enablement, custom agents, and developer training.
-          - Drove 90%+ adoption of Claude Code across 300+ developers by rolling it out through AWS Bedrock and supporting developer enablement.
-          - Reduced annual code signing costs from ~$240K to ~$40K by migrating Authenticode signing to Azure Code Signing and GPG signing to an HSM-backed workflow.
+          - Deployed Claude Code through AWS Bedrock, reaching 90%+ adoption across 300+ developers.
+          - Saved about $200K a year (83%) by moving Authenticode to Azure Code Signing and GPG signing to an HSM.
+          - Cut manual help desk ticket routing by roughly 70% with an LLM agent that classified and assigned requests.
+          - Built a self-service platform to automate access requests, repository creation, and GCP project provisioning.
       - company: SolarWinds
         position: Associate DevOps Engineer
         start_date: 2024-10
         end_date: 2025-10
         highlights:
-          - Increased code scanning coverage by ~400% using GitHub CodeQL.
-          - Reduced GitHub Actions runner minute spend by ~45% by improving workflow efficiency.
-          - Achieved SLSA Level 2 compliance across multiple products by automating SBOM and provenance generation.
+          - Automated SBOM and build provenance generation to meet SLSA Level 2 requirements across multiple products.
+          - Optimized CI workflows to cut spending on GitHub Actions runner minutes by roughly 45%.
       - company: SolarWinds
         position: Security Engineer Intern
         start_date: 2024-06
         end_date: 2024-10
-    projects:
+    Open-Source Engineering:
       - name: Transmute
-        #date: 2026-02
-        start_date:
-        end_date:
-        location: transmute.sh
-        summary: Open-source, self-hosted file converter that handles images, video, audio, data, documents, and more.
+        role: Creator & Maintainer
+        start_date: 2026-02
+        end_date: present
+        location: "[transmute.sh](https://transmute.sh)  ·  [GitHub](https://github.com/transmute-app/transmute)"
         highlights:
-          - Architected and developed a full-stack file conversion platform using Python/FastAPI, React/TypeScript, and six open-source conversion engines.
-          - Grew the project to 1,500+ GitHub stars, 100+ forks, and 1M+ container pulls, demonstrating substantial open-source adoption.
-          - Built and maintained an open-source contributor community of 50+ contributors, coordinating contributions, reviewing code, and guiding the project's technical direction.
+          - Created and maintain a self-hosted file conversion platform with 1,500+ GitHub stars, 1M+ container pulls, and an open-source community of 50+ contributors. Built with Python, FastAPI, React, and TypeScript.
+          - Paired six conversion engines with a SQLite queue and isolated workers so users can cancel jobs independently.
+          - Hardened OIDC account linking by replacing email matching with explicit confirmation and password verification.
       #- name: Dumpsterr
       #  #date: 2026-01
       #  start_date:
@@ -119,19 +102,27 @@ cv:
       #  location: SolarWinds
       #  date: 2025-06
       #  summary: Brought unmatched energy and precision to the DevOps workflow.
-    certifications:
-      - bullet: "**GitHub Actions** (GH-200)"
-      - bullet: "**GitHub Copilot** (GH-300)"
-    education:
+    technical_skills:
+      - label: Languages
+        details: Python, TypeScript, JavaScript, Bash, Go
+      - label: AI Infrastructure
+        details: LLM gateways, MCP, coding agents, model governance, AWS Bedrock, Azure AI Foundry
+      - label: Identity & Security
+        details: Agent identity, Microsoft Entra ID, OAuth, OpenID Connect (OIDC), RBAC, Tailscale
+      - label: Developer Tools
+        details: Claude Code, Factory, GitHub Copilot, Glean, GitHub Actions, TeamCity, Azure DevOps
+      - label: Cloud & Infrastructure
+        details: AWS, ECS Fargate, Lambda, S3, Athena, GCP, Terraform, Docker, Linux, CI/CD
+      - label: Application Development
+        details: FastAPI, React, REST APIs, SQLite, DuckDB, pytest
+    education_and_certifications:
       - institution: Texas State University
         area: Computer Science
-        degree: BS
-        date:
+        degree: B.S.
         start_date: 2020-08
         end_date: 2024-05
         location: San Marcos, TX
-        #summary: Magna Cum Laude
-
+        certifications: GitHub Actions (GH-200), GitHub Copilot (GH-300)
 
 ####################################################
 # Theming section                                  #
@@ -141,11 +132,11 @@ design:
   theme: sb2nov
   page:
     size: us-letter
-    top_margin: 0.6in
-    bottom_margin: 0.6in
-    left_margin: 0.6in
-    right_margin: 0.6in
-    show_footer: true
+    top_margin: 0.55in
+    bottom_margin: 0.55in
+    left_margin: 0.5in
+    right_margin: 0.5in
+    show_footer: false
     show_top_note: false
   colors:
     name: rgb(0,0,0)
@@ -154,16 +145,16 @@ design:
     headline: rgb(0,0,0)
     links: rgb(0,0,0)
   typography:
-    line_spacing: 0.5em
-    alignment: justified
+    line_spacing: 0.51em
+    alignment: left
     date_and_location_column_alignment: right
     font_family: New Computer Modern
     font_size:
       body: 10pt
-      name: 30pt
-      headline: 10pt
+      name: 23pt
+      headline: 11.5pt
       connections: 10pt
-      section_titles: 1.3em
+      section_titles: 13pt
     small_caps:
       name: false
       headline: false
@@ -183,25 +174,27 @@ design:
     photo_position: left
     photo_space_left: 0.4cm
     photo_space_right: 0.4cm
-    space_below_name: 0.7cm
-    space_below_headline: 0.7cm
-    space_below_connections: 0.7cm
+    space_below_name: 0.25cm
+    space_below_headline: 0.22cm
+    space_below_connections: 0.47cm
     connections:
       phone_number_format: national
       hyperlink: true
-      show_icons: true
-      display_urls_instead_of_usernames: false
-      separator: '|'
-      space_between_connections: 0.9cm
+      show_icons: false
+      display_urls_instead_of_usernames: true
+      separator: '·'
+      space_between_connections: 0.3cm
   section_titles:
     type: with_full_line
+    space_above: 0.45cm
+    space_below: 0.21cm
   sections:
     show_time_spans_in: []
-    space_between_regular_entries: 0.5em
-    space_between_text_based_entries: 0.3em
+    space_between_regular_entries: 0.9em
+    space_between_text_based_entries: 0.15em
   entries:
-    date_and_location_width: 6cm # Was 4.15cm
-    side_space: 0.2cm
+    date_and_location_width: 5cm
+    side_space: 0cm
     space_between_columns: 0.1cm
     allow_page_break: false
     short_second_row: false
@@ -209,24 +202,24 @@ design:
       space_above: 0cm
       space_left: 0cm
     highlights:
-      bullet: "◦"
-      nested_bullet: "◦"
-      space_left: 0.20cm
-      space_above: 0cm
-      space_between_items: 0cm
-      space_between_bullet_and_text: 0.3em
+      bullet: "•"
+      nested_bullet: "•"
+      space_left: 0.1cm
+      space_above: 0.1em
+      space_between_items: 0.12em
+      space_between_bullet_and_text: 0.45em
   templates:
-    footer: '' #'Last updated in CURRENT_DATE'
     education_entry:
-      main_column: "**INSTITUTION**\n*DEGREE* *in* *AREA*\nSUMMARY\nHIGHLIGHTS"
+      main_column: "**INSTITUTION** · DEGREE in AREA\n**Certifications** · CERTIFICATIONS"
       degree_column: null
-      date_and_location_column: "*DATE*\n*LOCATION*"
+      date_and_location_column: "END_DATE"
     normal_entry:
-      date_and_location_column: "*DATE*\n*LOCATION*"
+      main_column: "**NAME** · ROLE · DATE\nSUMMARY\nHIGHLIGHTS"
+      date_and_location_column: "LOCATION"
     experience_entry:
       # No spaces in the #text call so RenderCV drops it entirely when EMPLOYER is missing
       main_column: "#text(size:1.2em,weight:\"bold\",\"EMPLOYER\")\n**POSITION**\nSUMMARY\nHIGHLIGHTS"
-      date_and_location_column: "*LOCATION*\n*DATE*"
+      date_and_location_column: "LOCATION\nDATE"
 locale:
   language: english
   last_updated: Last updated in
@@ -241,10 +234,10 @@ locale:
     - Mar
     - Apr
     - May
-    - June
-    - July
+    - Jun
+    - Jul
     - Aug
-    - Sept
+    - Sep
     - Oct
     - Nov
     - Dec
@@ -262,7 +255,6 @@ locale:
     - November
     - December
 settings:
-  current_date: '2026-05-21'
   render_command:
     design:
     locale:
@@ -276,4 +268,12 @@ settings:
     dont_generate_typst: false
     dont_generate_pdf: false
     dont_generate_png: true
-  bold_keywords: []
+  bold_keywords:
+    - 1,500 users
+    - six-figure monthly AI spend
+    - 56%
+    - $200K
+    - 70%
+    - 90%+ adoption
+    - 1,500+ GitHub stars
+    - 1M+ container pulls

@@ -79,8 +79,8 @@ export default function About() {
                 <li className="flex items-center gap-3"><FiBookOpen aria-hidden="true" />BS in Computer Science</li>
                 <li className="flex items-center gap-3">
                   <FiLayers aria-hidden="true" />
-                  <a href="https://transmute.sh" target="_blank" rel="noopener noreferrer" className="text-link -my-2 text-base">
-                    Founder of Transmute <FiArrowUpRight aria-hidden="true" />
+                  <a href="https://transmute.sh" target="_blank" rel="noopener noreferrer" className="text-link -my-2 text-balance text-base">
+                    {profileData.transmuteRole} of Transmute <FiArrowUpRight aria-hidden="true" />
                   </a>
                 </li>
               </ul>

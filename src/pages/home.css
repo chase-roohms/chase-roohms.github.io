@@ -59,6 +59,7 @@
   margin-top: .625rem;
   font-size: clamp(1rem, 1.35vw, 1.1875rem);
   line-height: 1.55;
+  text-wrap: balance;
   color: rgb(var(--gray-300));
 }
 
@@ -189,7 +190,6 @@
 }
 
 @container page (width < 30em) or (48em <= width <= 52em) {
-  .hero-bio { text-wrap: balance; }
   .hero-bio br { display: none; }
 }
 

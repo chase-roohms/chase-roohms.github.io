@@ -15,10 +15,6 @@ interface Experience {
   highlights?: string[];
 }
 
-interface Certification {
-  bullet: string;
-}
-
 interface HonorAward {
   name: string;
   location: string;
@@ -33,25 +29,24 @@ interface Education {
   start_date: string;
   end_date: string;
   location: string;
+  certifications?: string;
 }
 
 interface ResumeData {
+  locale: { month_abbreviations: string[] };
   cv: {
     name: string;
     headline: string;
     location: string;
     phone: string;
     email: string;
-    photo: string;
-    website: string;
     social_networks: SocialNetwork[];
     sections: {
       summary?: string[];
-      skills?: Array<{ label: string; details: string }>;
-      experience?: Experience[];
+      technical_skills?: Array<{ label: string; details: string }>;
+      professional_experience?: Experience[];
       honors_and_awards?: HonorAward[];
-      certifications?: Certification[];
-      education?: Education[];
+      education_and_certifications?: Education[];
     };
   };
 }
@@ -60,21 +55,19 @@ interface ResumeData {
 const resumeData = yaml.load(resumeYaml) as ResumeData;
 const resumeSections = resumeData.cv.sections;
 
-// Helper function to format date ranges
+function formatDate(dateStr: string): string {
+  if (dateStr === 'present') return 'Present';
+  const [year, month] = dateStr.split('-');
+  return `${resumeData.locale.month_abbreviations[Number(month) - 1]} ${year}`;
+}
+
 function formatDateRange(startDate: string, endDate: string): string {
-  const formatDate = (dateStr: string) => {
-    if (dateStr === 'present') return 'Present';
-    const [year, month] = dateStr.split('-');
-    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'June', 'July', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
-    return `${monthNames[parseInt(month) - 1]} ${year}`;
-  };
-  
   return `${formatDate(startDate)} - ${formatDate(endDate)}`;
 }
 
 // Export transformed data for use in components
 export const getExperiences = () => {
-  const experiences = resumeSections.experience ?? [];
+  const experiences = resumeSections.professional_experience ?? [];
 
   return experiences.map((exp, index) => ({
     id: experiences.length - index, // Reverse order for display
@@ -86,26 +79,16 @@ export const getExperiences = () => {
 };
 
 export const getCertifications = () => {
-  const certifications = resumeSections.certifications ?? [];
+  const certifications = (resumeSections.education_and_certifications ?? []).flatMap(
+    entry => entry.certifications?.split(', ') ?? [],
+  );
 
-  return certifications.map((cert, index) => {
-    // Parse the markdown-style bullet: "**GitHub Actions** (GH-200)"
-    const match = cert.bullet.match(/\*\*(.+?)\*\*\s*\((.+?)\)/);
-    if (match) {
-      return {
-        id: certifications.length - index,
-        title: `${match[1]} (${match[2]})`,
-        period: 'Aug 2025', // TODO: Add dates to YAML if needed
-        link: '', // Links not in YAML, will need to be maintained separately or added to YAML
-      };
-    }
-    return {
-      id: index,
-      title: cert.bullet.replace(/\*\*/g, ''),
-      period: 'Aug 2025',
-      link: '',
-    };
-  });
+  return certifications.map((title, index) => ({
+    id: certifications.length - index,
+    title,
+    period: 'Aug 2025',
+    link: '',
+  }));
 };
 
 export const getHonorsAndAwards = () => {
@@ -120,14 +103,8 @@ export const getHonorsAndAwards = () => {
   }));
 };
 
-function formatDate(dateStr: string): string {
-  const [year, month] = dateStr.split('-');
-  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'June', 'July', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
-  return `${monthNames[parseInt(month) - 1]} ${year}`;
-}
-
 export const getEducation = () => {
-  const education = resumeSections.education ?? [];
+  const education = resumeSections.education_and_certifications ?? [];
 
   return education.map((edu, index) => ({
     id: index + 1,
@@ -138,7 +115,7 @@ export const getEducation = () => {
 };
 
 export const getSkillGroups = () => {
-  return (resumeSections.skills ?? []).map((group) => ({
+  return (resumeSections.technical_skills ?? []).map((group) => ({
     label: group.label,
     items: group.details.split(',').map((item) => item.trim()).filter(Boolean),
   }));
